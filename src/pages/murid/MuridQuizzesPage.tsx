@@ -41,7 +41,6 @@ export function MuridQuizzesPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const [resultMsg, setResultMsg] = useState('')
   const [filterSubject, setFilterSubject] = useState('')
-  const [search, setSearch] = useState('')
 
   const answersRef = useRef(answers)
   answersRef.current = answers
@@ -428,15 +427,11 @@ export function MuridQuizzesPage() {
 
   // Quiz list view
   const filtered = quizzes.filter((q) => {
-    const matchesSubject = filterSubject ? q.subject_id === filterSubject : true
-    const matchesSearch = search
-      ? q.judul.toLowerCase().includes(search.toLowerCase())
-      : true
-    return matchesSubject && matchesSearch
+    return filterSubject ? q.subject_id === filterSubject : true
   })
 
   return (
-    <StudentEduLayout searchQuery={search} onSearchChange={setSearch}>
+    <StudentEduLayout>
       <div className="space-y-6">
         {/* Header section */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

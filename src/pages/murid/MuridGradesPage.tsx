@@ -3,6 +3,8 @@ import { Award, CheckCircle2, FileCheck2, HelpCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { StudentEduLayout } from '@/components/StudentEduLayout'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import type { Assignment, Quiz, QuizAttempt, Submission } from '@/types/database'
 
 export function MuridGradesPage() {
@@ -56,7 +58,6 @@ export function MuridGradesPage() {
   const assignmentMap = new Map(assignments.map((a) => [a.id, a]))
   const quizMap = new Map(quizzes.map((q) => [q.id, q]))
 
-  // Calculation for stats
   const scoredSubmissions = submissions.filter((s) => s.score !== null)
   const avgAssignmentScore =
     scoredSubmissions.length > 0
@@ -78,214 +79,186 @@ export function MuridGradesPage() {
   return (
     <StudentEduLayout>
       <div className="space-y-6">
-        {/* Header */}
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Riwayat &amp; Rekap Nilai
-          </h1>
-          <p className="text-xs text-slate-500">
-            Pantau perkembangan hasil belajar dan umpan balik tugas serta kuis Anda.
-          </p>
-        </div>
+        <Card>
+          <CardHeader className="py-4 px-5 border-b border-border">
+            <CardTitle>Riwayat &amp; Rekap Nilai</CardTitle>
+            <CardDescription className="mt-1">
+              Pantau perkembangan hasil belajar dan umpan balik tugas serta kuis Anda.
+            </CardDescription>
+          </CardHeader>
 
-        {/* Stats Row */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[#EBF1EF] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
-                Rata-rata Tugas
-              </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E7F6F4] text-[#1A9E8F]">
-                <FileCheck2 className="h-4 w-4" />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-              {avgAssignmentScore}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Dari {scoredSubmissions.length} tugas dinilai
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[#EBF1EF] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
-                Rata-rata Kuis
-              </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E7F6F4] text-[#1A9E8F]">
-                <Award className="h-4 w-4" />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-              {avgQuizScore}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Dari {scoredAttempts.length} kuis diselesaikan
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[#EBF1EF] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
-                Tugas Terkumpul
-              </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                <CheckCircle2 className="h-4 w-4" />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-              {submissions.length}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Dari total {assignments.length} tugas aktif
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[#EBF1EF] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
-                Kuis Dikerjakan
-              </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
-                <HelpCircle className="h-4 w-4" />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-              {attempts.length}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Percobaan ujian terselesaikan
-            </p>
-          </div>
-        </div>
-
-        {/* Tables / Lists Grid */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* Card: Nilai Tugas */}
-          <div className="rounded-2xl border border-[#EBF1EF] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#F1F5F4]">
-              <div className="flex items-center gap-2">
-                <FileCheck2 className="h-4 w-4 text-[#1A9E8F]" />
-                <h2 className="text-sm font-bold text-slate-900">
-                  Nilai Tugas Harian
-                </h2>
-              </div>
-              <span className="text-xs text-slate-400">
-                {submissions.length} Riwayat
-              </span>
-            </div>
-
-            <div className="mt-4 space-y-3">
-              {submissions.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-400">
-                  Belum ada tugas yang dikumpulkan.
+          <CardContent className="p-5 space-y-6">
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-[3px] border border-border bg-white p-4">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Rata-rata Tugas</span>
+                  <FileCheck2 className="h-4 w-4" />
+                </div>
+                <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                  {avgAssignmentScore}
                 </p>
-              ) : (
-                submissions.map((s) => {
-                  const a = assignmentMap.get(s.assignment_id)
-                  return (
-                    <div
-                      key={s.id}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-[#EBF1EF] bg-[#F8FAFA] p-3 transition-colors hover:bg-slate-50"
-                    >
-                      <div className="space-y-1">
-                        <p className="text-xs font-bold text-slate-900">
-                          {a?.judul || 'Tugas Siswa'}
-                        </p>
-                        <p className="text-[11px] text-slate-400">
-                          Dikumpulkan:{' '}
-                          {new Date(s.submitted_at).toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
-                        </p>
-                        {s.feedback && (
-                          <p className="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-[#EBF1EF] mt-1">
-                            <span className="font-semibold text-slate-700">Catatan Guru:</span>{' '}
-                            {s.feedback}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="shrink-0 text-right">
-                        {s.score !== null ? (
-                          <span className="inline-flex items-center rounded-lg bg-[#E7F6F4] px-2.5 py-1 text-xs font-bold text-[#1A9E8F]">
-                            {s.score} / {a?.max_score ?? 100}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700">
-                            Menunggu Dinilai
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })
-              )}
-            </div>
-          </div>
-
-          {/* Card: Nilai Kuis */}
-          <div className="rounded-2xl border border-[#EBF1EF] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#F1F5F4]">
-              <div className="flex items-center gap-2">
-                <Award className="h-4 w-4 text-[#1A9E8F]" />
-                <h2 className="text-sm font-bold text-slate-900">
-                  Nilai Kuis &amp; Ujian
-                </h2>
-              </div>
-              <span className="text-xs text-slate-400">
-                {attempts.length} Percobaan
-              </span>
-            </div>
-
-            <div className="mt-4 space-y-3">
-              {attempts.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-400">
-                  Belum ada kuis yang selesai dikerjakan.
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  Dari {scoredSubmissions.length} tugas dinilai
                 </p>
-              ) : (
-                attempts.map((att) => {
-                  const q = quizMap.get(att.quiz_id)
-                  return (
-                    <div
-                      key={att.id}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-[#EBF1EF] bg-[#F8FAFA] p-3 transition-colors hover:bg-slate-50"
-                    >
-                      <div className="space-y-1">
-                        <p className="text-xs font-bold text-slate-900">
-                          {q?.judul || 'Kuis Ujian'}
-                        </p>
-                        <p className="text-[11px] text-slate-400">
-                          Selesai:{' '}
-                          {att.submitted_at
-                            ? new Date(att.submitted_at).toLocaleDateString('id-ID', {
+              </div>
+
+              <div className="rounded-[3px] border border-border bg-white p-4">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Rata-rata Kuis</span>
+                  <Award className="h-4 w-4" />
+                </div>
+                <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                  {avgQuizScore}
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  Dari {scoredAttempts.length} kuis diselesaikan
+                </p>
+              </div>
+
+              <div className="rounded-[3px] border border-border bg-white p-4">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Tugas Terkumpul</span>
+                  <CheckCircle2 className="h-4 w-4" />
+                </div>
+                <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                  {submissions.length}
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  Dari total {assignments.length} tugas aktif
+                </p>
+              </div>
+
+              <div className="rounded-[3px] border border-border bg-white p-4">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Kuis Dikerjakan</span>
+                  <HelpCircle className="h-4 w-4" />
+                </div>
+                <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                  {attempts.length}
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  Percobaan ujian terselesaikan
+                </p>
+              </div>
+            </div>
+
+            {/* List Tugas & Kuis */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              {/* Kolom 1: Nilai Tugas */}
+              <div className="rounded-[3px] border border-border bg-white p-4">
+                <div className="flex items-center justify-between pb-3 border-b border-border">
+                  <span className="text-xs font-bold text-foreground">
+                    Nilai Tugas Harian
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {submissions.length} Riwayat
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-2">
+                  {submissions.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-muted-foreground">
+                      Belum ada tugas yang dikumpulkan.
+                    </p>
+                  ) : (
+                    submissions.map((s) => {
+                      const a = assignmentMap.get(s.assignment_id)
+                      return (
+                        <div
+                          key={s.id}
+                          className="flex items-start justify-between gap-3 rounded-[2px] border border-border bg-muted/20 p-2.5"
+                        >
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-semibold text-foreground">
+                              {a?.judul || 'Tugas Siswa'}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {new Date(s.submitted_at).toLocaleDateString('id-ID', {
                                 day: 'numeric',
                                 month: 'short',
                                 year: 'numeric',
-                              })
-                            : '-'}
-                        </p>
-                        {att.violation_count > 0 && (
-                          <span className="inline-block text-[10px] text-red-500 font-medium">
-                            Peringatan keluar layar: {att.violation_count}x
-                          </span>
-                        )}
-                      </div>
+                              })}
+                            </p>
+                            {s.feedback && (
+                              <p className="text-[11px] text-muted-foreground pt-1">
+                                Catatan: {s.feedback}
+                              </p>
+                            )}
+                          </div>
 
-                      <div className="shrink-0 text-right">
-                        <span className="inline-flex items-center rounded-lg bg-[#E7F6F4] px-2.5 py-1 text-xs font-bold text-[#1A9E8F]">
-                          Skor: {att.score ?? 0}
-                        </span>
-                      </div>
-                    </div>
-                  )
-                })
-              )}
+                          <div className="shrink-0 text-right">
+                            {s.score !== null ? (
+                              <Badge variant="secondary" className="rounded-[2px] font-semibold text-xs">
+                                {s.score} / {a?.max_score ?? 100}
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="rounded-[2px] font-normal text-amber-700 bg-amber-50 border-amber-200">
+                                Menunggu Dinilai
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* Kolom 2: Nilai Kuis */}
+              <div className="rounded-[3px] border border-border bg-white p-4">
+                <div className="flex items-center justify-between pb-3 border-b border-border">
+                  <span className="text-xs font-bold text-foreground">
+                    Nilai Kuis &amp; Ujian
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {attempts.length} Percobaan
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-2">
+                  {attempts.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-muted-foreground">
+                      Belum ada kuis yang selesai dikerjakan.
+                    </p>
+                  ) : (
+                    attempts.map((att) => {
+                      const q = quizMap.get(att.quiz_id)
+                      return (
+                        <div
+                          key={att.id}
+                          className="flex items-start justify-between gap-3 rounded-[2px] border border-border bg-muted/20 p-2.5"
+                        >
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-semibold text-foreground">
+                              {q?.judul || 'Kuis Ujian'}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground">
+                              Selesai:{' '}
+                              {att.submitted_at
+                                ? new Date(att.submitted_at).toLocaleDateString('id-ID', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    year: 'numeric',
+                                  })
+                                : '-'}
+                            </p>
+                          </div>
+
+                          <div className="shrink-0 text-right">
+                            <Badge variant="secondary" className="rounded-[2px] font-semibold text-xs">
+                              Skor: {att.score ?? 0}
+                            </Badge>
+                          </div>
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </StudentEduLayout>
   )
