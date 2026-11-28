@@ -1,13 +1,17 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
+  Award,
+  BarChart3,
   BookOpen,
   Calendar,
+  ClipboardList,
   FileCheck2,
   Home,
   LogOut,
   ShieldCheck,
   Users,
+  WifiOff,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from './ui/Button'
@@ -16,6 +20,20 @@ import { cn } from '@/lib/utils'
 export function Layout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth()
   const location = useLocation()
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  )
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true)
+    const onOffline = () => setIsOnline(false)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
+  }, [])
 
   const adminNav = [
     { to: '/admin', label: 'Master Data', icon: Calendar },
@@ -27,12 +45,16 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/guru', label: 'Beranda', icon: Home },
     { to: '/guru/materi', label: 'Materi', icon: BookOpen },
     { to: '/guru/tugas', label: 'Tugas', icon: FileCheck2 },
+    { to: '/guru/kuis', label: 'Kuis', icon: ClipboardList },
+    { to: '/guru/rekap', label: 'Rekap Nilai', icon: BarChart3 },
   ]
 
   const muridNav = [
     { to: '/', label: 'Beranda', icon: Home },
     { to: '/materi', label: 'Materi', icon: BookOpen },
     { to: '/tugas', label: 'Tugas', icon: FileCheck2 },
+    { to: '/kuis', label: 'Kuis', icon: ClipboardList },
+    { to: '/nilai', label: 'Nilai', icon: Award },
   ]
 
   const navItems =
@@ -99,6 +121,16 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
         )}
       </header>
+
+      {!isOnline && (
+        <div className="no-print border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-800">
+          <span className="inline-flex items-center gap-1.5">
+            <WifiOff className="h-3.5 w-3.5" />
+            Koneksi internet terputus. Jawaban kuis tetap tersimpan otomatis di
+            perangkat Anda.
+          </span>
+        </div>
+      )}
 
       <main className="mx-auto max-w-5xl px-4 py-5">{children}</main>
 

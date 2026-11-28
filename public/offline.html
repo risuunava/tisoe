@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tisoe — Tidak Ada Koneksi</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+        display: flex;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .card {
+        max-width: 360px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+      }
+      .badge {
+        display: inline-flex;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #0f766e;
+        color: #fff;
+        font-weight: 700;
+        font-size: 20px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+      }
+      h1 { font-size: 1.125rem; margin: 0 0 0.5rem; }
+      p { font-size: 0.875rem; color: #64748b; margin: 0 0 1.25rem; line-height: 1.5; }
+      button {
+        background: #0f766e;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="badge">T</div>
+      <h1>Koneksi Internet Terputus</h1>
+      <p>
+        Tisoe tidak dapat terhubung ke server. Periksa Wi-Fi atau paket data Anda,
+        lalu coba muat ulang.
+      </p>
+      <button onclick="location.reload()">Coba Lagi</button>
+    </div>
+  </body>
+</html>
