@@ -75,3 +75,44 @@ export interface Submission {
   feedback: string | null
   status: 'submitted' | 'late' | 'graded'
 }
+
+export interface Quiz {
+  id: string
+  judul: string
+  subject_id: string
+  teacher_id: string
+  duration_min: number
+  open_at: string
+  close_at: string
+  shuffle: boolean
+  max_attempts: number
+  created_at: string
+}
+
+export interface Question {
+  id: string
+  quiz_id: string
+  tipe: 'pg' | 'esai'
+  teks: string
+  opsi: Array<{ key: string; label: string }> | null
+  poin: number
+  urutan: number
+}
+
+export interface QuizAttempt {
+  id: string
+  quiz_id: string
+  student_id: string
+  started_at: string
+  deadline_at: string
+  submitted_at: string | null
+  score: number | null
+  violation_count: number
+}
+
+export interface QuizAnswer {
+  attempt_id: string
+  question_id: string
+  jawaban: string | null
+  skor: number | null
+}
