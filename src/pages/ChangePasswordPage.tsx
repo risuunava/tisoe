@@ -52,16 +52,16 @@ export function ChangePasswordPage() {
   }
 
   return (
-    <div className="web3-dashboard flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
-      <Card className="w-full max-w-sm rounded-2xl border-0 shadow-primary dark:bg-muted">
+    <div className="flex min-h-screen items-center justify-center bg-[#F3F4F6] px-4 text-slate-900 font-sans antialiased">
+      <Card className="w-full max-w-sm rounded-md border border-gray-200 bg-white shadow-sm">
         <CardContent className="space-y-4 p-5">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-full bg-lime-300 shadow-[inset_0_1px_8px_1px_rgba(255,255,255,0.6),inset_0_-1px_8px_2px_rgba(0,0,0,0.3)]">
-              <KeyRound className="h-5 w-5 text-black" />
+            <div className="flex size-9 items-center justify-center rounded-[3px] border border-gray-200 bg-gray-50">
+              <KeyRound className="h-4 w-4 text-black" />
             </div>
             <div>
-              <h1 className="font-semibold">Ganti Password Awal</h1>
-              <p className="text-xs text-muted-foreground">
+              <h1 className="text-sm font-bold text-black">Ganti Password Awal</h1>
+              <p className="text-xs text-gray-500">
                 Demi keamanan akun {profile?.nama}, buat password baru.
               </p>
             </div>
@@ -69,7 +69,7 @@ export function ChangePasswordPage() {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="space-y-1">
-              <label htmlFor="new-pass" className="block text-sm font-medium">
+              <label htmlFor="new-pass" className="block text-xs font-medium text-black">
                 Password Baru
               </label>
               <Input
@@ -78,11 +78,12 @@ export function ChangePasswordPage() {
                 placeholder="Minimal 6 karakter"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                className="h-8 rounded-[3px] border border-gray-200 bg-white text-xs text-black"
                 required
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="confirm-pass" className="block text-sm font-medium">
+              <label htmlFor="confirm-pass" className="block text-xs font-medium text-black">
                 Ulangi Password Baru
               </label>
               <Input
@@ -91,21 +92,26 @@ export function ChangePasswordPage() {
                 placeholder="Ketik ulang password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
+                className="h-8 rounded-[3px] border border-gray-200 bg-white text-xs text-black"
                 required
               />
             </div>
             {error && (
-              <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <p className="rounded-[3px] border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
                 {error}
               </p>
             )}
-            <Button type="submit" className="w-full" disabled={saving}>
+            <Button
+              type="submit"
+              className="h-8 w-full rounded-[3px] bg-black text-xs font-semibold text-white hover:bg-gray-800"
+              disabled={saving}
+            >
               {saving ? 'Menyimpan...' : 'Simpan Password Baru'}
             </Button>
             <Button
               type="button"
               variant="ghost"
-              className="w-full"
+              className="h-8 w-full rounded-[3px] text-xs text-gray-500 hover:text-black"
               onClick={signOut}
             >
               Keluar
