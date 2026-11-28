@@ -16,7 +16,9 @@ export function LoginPage() {
 
   if (!loading && profile) {
     if (profile.must_change_password) return <Navigate to="/ganti-password" replace />
-    return <Navigate to={profile.role === 'admin' ? '/admin' : '/'} replace />
+    const target =
+      profile.role === 'admin' ? '/admin' : profile.role === 'guru' ? '/guru' : '/'
+    return <Navigate to={target} replace />
   }
 
   async function handleSubmit(e: FormEvent) {

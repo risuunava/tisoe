@@ -37,7 +37,13 @@ export function ChangePasswordPage() {
       if (rpcErr) throw rpcErr
 
       await refreshProfile()
-      navigate(profile?.role === 'admin' ? '/admin' : '/', { replace: true })
+      const target =
+        profile?.role === 'admin'
+          ? '/admin'
+          : profile?.role === 'guru'
+            ? '/guru'
+            : '/'
+      navigate(target, { replace: true })
     } catch (err) {
       setError((err as Error).message)
     } finally {

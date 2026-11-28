@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { BookOpen, LogOut, ShieldCheck, Users, Calendar } from 'lucide-react'
+import {
+  BookOpen,
+  Calendar,
+  FileCheck2,
+  Home,
+  LogOut,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from './ui/Button'
 import { cn } from '@/lib/utils'
@@ -14,6 +22,27 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/admin/users', label: 'Pengguna & Impor', icon: Users },
     { to: '/admin/plotting', label: 'Plotting Guru', icon: BookOpen },
   ]
+
+  const guruNav = [
+    { to: '/guru', label: 'Beranda', icon: Home },
+    { to: '/guru/materi', label: 'Materi', icon: BookOpen },
+    { to: '/guru/tugas', label: 'Tugas', icon: FileCheck2 },
+  ]
+
+  const muridNav = [
+    { to: '/', label: 'Beranda', icon: Home },
+    { to: '/materi', label: 'Materi', icon: BookOpen },
+    { to: '/tugas', label: 'Tugas', icon: FileCheck2 },
+  ]
+
+  const navItems =
+    profile?.role === 'admin'
+      ? adminNav
+      : profile?.role === 'guru'
+        ? guruNav
+        : profile?.role === 'murid'
+          ? muridNav
+          : []
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -46,9 +75,9 @@ export function Layout({ children }: { children: ReactNode }) {
           )}
         </div>
 
-        {profile?.role === 'admin' && (
+        {navItems.length > 0 && (
           <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2">
-            {adminNav.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon
               const active = location.pathname === item.to
               return (

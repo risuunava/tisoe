@@ -38,3 +38,40 @@ export interface TeachingAssignment {
   class_id: string
   subject_id: string
 }
+
+export interface Material {
+  id: string
+  judul: string
+  isi: string | null
+  youtube_url: string | null
+  subject_id: string
+  teacher_id: string
+  status: 'draft' | 'published'
+  publish_at: string | null
+  created_at: string
+}
+
+export interface Assignment {
+  id: string
+  judul: string
+  instruksi: string | null
+  subject_id: string
+  teacher_id: string
+  deadline: string
+  max_score: number
+  allowed_types: string[]
+  drive_folder_id: string | null
+  created_at: string
+}
+
+export interface Submission {
+  id: string
+  assignment_id: string
+  student_id: string
+  drive_file_id: string | null
+  web_view_link: string | null
+  submitted_at: string
+  score: number | null
+  feedback: string | null
+  status: 'submitted' | 'late' | 'graded'
+}

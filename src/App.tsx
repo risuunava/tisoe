@@ -4,10 +4,16 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext'
 import { LoginPage } from '@/pages/LoginPage'
 import { ChangePasswordPage } from '@/pages/ChangePasswordPage'
 import { PrivacyPage } from '@/pages/PrivacyPage'
-import { DashboardPlaceholder } from '@/pages/DashboardPlaceholder'
 import { MasterDataPage } from '@/pages/admin/MasterDataPage'
 import { UsersImportPage } from '@/pages/admin/UsersImportPage'
 import { PlottingPage } from '@/pages/admin/PlottingPage'
+import { GuruDashboardPage } from '@/pages/guru/GuruDashboardPage'
+import { GuruMaterialsPage } from '@/pages/guru/GuruMaterialsPage'
+import { GuruAssignmentsPage } from '@/pages/guru/GuruAssignmentsPage'
+import { DriveCallbackPage } from '@/pages/guru/DriveCallbackPage'
+import { MuridDashboardPage } from '@/pages/murid/MuridDashboardPage'
+import { MuridMaterialsPage } from '@/pages/murid/MuridMaterialsPage'
+import { MuridAssignmentsPage } from '@/pages/murid/MuridAssignmentsPage'
 import type { UserRole } from '@/types/database'
 
 const queryClient = new QueryClient({
@@ -19,6 +25,12 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+function homeForRole(role: UserRole): string {
+  if (role === 'admin') return '/admin'
+  if (role === 'guru') return '/guru'
+  return '/'
+}
 
 function ProtectedRoute({
   children,
@@ -46,7 +58,7 @@ function ProtectedRoute({
   }
 
   if (allowedRoles && !allowedRoles.includes(profile.role)) {
-    return <Navigate to={profile.role === 'admin' ? '/admin' : '/'} replace />
+    return <Navigate to={homeForRole(profile.role)} replace />
   }
 
   return children
@@ -61,6 +73,14 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/ganti-password" element={<ChangePasswordPage />} />
+            <Route
+              path="/drive-callback"
+              element={
+                <ProtectedRoute allowedRoles={['guru', 'admin']}>
+                  <DriveCallbackPage />
+                </ProtectedRoute>
+              }
+            />
 
             <Route
               path="/admin"
@@ -88,13 +108,55 @@ export default function App() {
             />
 
             <Route
-              path="/"
+              path="/guru"
               element={
-                <ProtectedRoute allowedRoles={['guru', 'murid']}>
-                  <DashboardPlaceholder />
+                <ProtectedRoute allowedRoles={['guru']}>
+                  <GuruDashboardPage />
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/guru/materi"
+              element={
+                <ProtectedRoute allowedRoles={['guru']}>
+                  <GuruMaterialsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/guru/tugas"
+              element={
+                <ProtectedRoute allowedRoles={['guru']}>
+                  <GuruAssignmentsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute allowedRoles={['murid']}>
+                  <MuridDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/materi"
+              element={
+                <ProtectedRoute allowedRoles={['murid']}>
+                  <MuridMaterialsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/tugas"
+              element={
+                <ProtectedRoute allowedRoles={['murid']}>
+                  <MuridAssignmentsPage />
+                </ProtectedRoute>
+              }
+            />
+
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </BrowserRouter>
