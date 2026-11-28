@@ -597,7 +597,7 @@ export function MuridAssignmentsPage() {
                     Tidak ada tugas untuk mata pelajaran ini.
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredAssignments.map((a) => {
                       const sub = subMap.get(a.id)
                       const isUploaderOpen = activeUploadId === a.id
@@ -608,110 +608,178 @@ export function MuridAssignmentsPage() {
                       return (
                         <div
                           key={a.id}
-                          className="relative overflow-hidden rounded-[3px] border border-border bg-white p-4 space-y-2.5 group hover:border-black transition-colors"
+                          className="relative overflow-hidden flex flex-col justify-between rounded-[3px] border border-border bg-white p-4 space-y-3 group hover:border-black transition-colors"
                         >
                           {/* Accent Wave Organik (Konsep 70:15:15) */}
                           <DecorativeWave
-                            variant={sub ? 'green' : isLate ? 'red' : 'amber'}
-                            className="absolute -right-2 -bottom-2 w-28 h-20 opacity-60 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"
+                            variant={sub ? (sub.score !== null ? 'green' : 'cyan') : isLate ? 'red' : 'amber'}
+                            className="absolute -right-2 -bottom-2 w-28 h-20 opacity-65 group-hover:opacity-95 group-hover:scale-105 transition-all duration-300"
                           />
 
-                          <div className="relative z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                <Badge variant="secondary" className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal">
-                                  {subName}
+                          <div className="relative z-10 space-y-2.5">
+                            {/* Baris Badge Mapel & Status Tugas */}
+                            <div className="flex items-center justify-between gap-1.5">
+                              <Badge variant="secondary" className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal">
+                                {subName}
+                              </Badge>
+
+                              {sub ? (
+                                <Badge
+                                  variant="outline"
+                                  className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal text-emerald-700 bg-emerald-50 border-emerald-200"
+                                >
+                                  <CheckCircle2 className="h-3 w-3 mr-1" />
+                                  {sub.score !== null ? `Dinilai: ${sub.score}/${a.max_score}` : 'Terkumpul'}
                                 </Badge>
-                                {sub ? (
-                                  <Badge variant="outline" className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal text-emerald-700 bg-emerald-50 border-emerald-200">
-                                    <CheckCircle2 className="h-3 w-3 mr-1" />
-                                    {sub.score !== null ? `Dinilai: ${sub.score}/${a.max_score}` : 'Terkumpul'}
-                                  </Badge>
-                                ) : isLate ? (
-                                  <Badge variant="outline" className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal text-red-600 bg-red-50 border-red-200">
-                                    <Clock className="h-3 w-3 mr-1" />
-                                    Lewat Tenggat
-                                  </Badge>
-                                ) : (
-                                  <Badge variant="outline" className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal text-amber-700 bg-amber-50 border-amber-200">
-                                    <Clock className="h-3 w-3 mr-1" />
-                                    Belum Dikumpulkan
-                                  </Badge>
-                                )}
-                              </div>
-
-                              <h2 className="text-xs sm:text-sm font-bold text-foreground">
-                                {a.judul}
-                              </h2>
-
-                              {a.instruksi && (
-                                <p className="text-xs text-muted-foreground whitespace-pre-line leading-relaxed">
-                                  {a.instruksi}
-                                </p>
+                              ) : isLate ? (
+                                <Badge
+                                  variant="outline"
+                                  className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal text-red-600 bg-red-50 border-red-200"
+                                >
+                                  <Clock className="h-3 w-3 mr-1" />
+                                  Lewat Tenggat
+                                </Badge>
+                              ) : (
+                                <Badge
+                                  variant="outline"
+                                  className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal text-amber-700 bg-amber-50 border-amber-200"
+                                >
+                                  <Clock className="h-3 w-3 mr-1" />
+                                  Belum Kumpul
+                                </Badge>
                               )}
+                            </div>
 
-                              <p className="text-[11px] text-muted-foreground">
-                                Tenggat:{' '}
-                                {deadline.toLocaleDateString('id-ID', {
-                                  weekday: 'long',
-                                  day: 'numeric',
-                                  month: 'short',
-                                  year: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                })}
+                            {/* Judul & Instruksi Tugas */}
+                            <h2 className="text-xs sm:text-sm font-bold text-foreground line-clamp-2">
+                              {a.judul}
+                            </h2>
+
+                            {a.instruksi && (
+                              <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                                {a.instruksi}
+                              </p>
+                            )}
+
+                            {/* Tenggat Waktu Pengumpulan */}
+                            <div className="space-y-0.5 text-xs text-muted-foreground pt-0.5">
+                              <p className="flex items-center gap-1 text-[11px]">
+                                <Clock className="h-3 w-3 shrink-0" />
+                                <span>
+                                  Tenggat:{' '}
+                                  {deadline.toLocaleDateString('id-ID', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                </span>
                               </p>
                             </div>
 
-                            <div className="shrink-0">
+                            {/* Kotak Nilai & Umpan Balik Guru */}
+                            {sub && (
+                              <div className="space-y-1.5 pt-1">
+                                {sub.score !== null ? (
+                                  <div className="rounded-[2px] bg-emerald-50/90 border border-emerald-200 p-2 text-xs text-foreground">
+                                    <div className="flex items-center justify-between font-semibold text-emerald-800">
+                                      <span className="flex items-center gap-1.5">
+                                        <Award className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                                        <span>Nilai Guru:</span>
+                                      </span>
+                                      <span className="text-xs font-bold text-emerald-900 bg-white px-2 py-0.5 rounded-[2px] border border-emerald-200">
+                                        {sub.score} / {a.max_score}
+                                      </span>
+                                    </div>
+
+                                    {/* Umpan Balik Guru */}
+                                    {sub.feedback ? (
+                                      <div className="mt-1.5 pt-1.5 border-t border-emerald-200/70 text-[11px] text-emerald-950">
+                                        <span className="font-semibold block text-emerald-900">Umpan Balik Guru:</span>
+                                        <p className="mt-0.5 whitespace-pre-line leading-relaxed italic text-emerald-900">
+                                          &ldquo;{sub.feedback}&rdquo;
+                                        </p>
+                                      </div>
+                                    ) : (
+                                      <p className="mt-1 text-[10px] text-emerald-700 italic">
+                                        (Belum ada catatan umpan balik)
+                                      </p>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div className="rounded-[2px] bg-muted/60 border border-border p-2 text-xs space-y-1">
+                                    <div className="flex items-center justify-between text-muted-foreground">
+                                      <span className="flex items-center gap-1.5 font-medium text-foreground">
+                                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                                        <span>Status:</span>
+                                      </span>
+                                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-[2px] border border-emerald-200">
+                                        Menunggu Penilaian
+                                      </span>
+                                    </div>
+
+                                    {sub.feedback && (
+                                      <div className="mt-1 pt-1 border-t border-border text-[11px] text-foreground">
+                                        <span className="font-semibold text-muted-foreground block">Catatan Guru:</span>
+                                        <p className="mt-0.5 italic text-muted-foreground leading-relaxed">
+                                          &ldquo;{sub.feedback}&rdquo;
+                                        </p>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Link file tugas yang dikirim */}
+                                {sub.web_view_link && (
+                                  <div className="pt-0.5">
+                                    <a
+                                      href={sub.web_view_link}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline"
+                                    >
+                                      <ExternalLink className="h-3 w-3" />
+                                      <span>Lihat File Terkumpul di Drive</span>
+                                    </a>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Tombol Aksi di Bawah Card */}
+                          <div className="relative z-10 pt-2 border-t border-border">
+                            {isUploaderOpen ? (
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => setActiveUploadId(isUploaderOpen ? null : a.id)}
-                                className="rounded-[2px]"
+                                onClick={() => setActiveUploadId(null)}
+                                className="w-full rounded-[2px] text-xs"
                               >
-                                {isUploaderOpen ? 'Tutup' : sub ? 'Kirim Ulang' : 'Kumpulkan'}
+                                Tutup Pengunggah
                               </Button>
-                            </div>
+                            ) : (
+                              <Button
+                                variant={sub ? 'outline' : 'default'}
+                                size="sm"
+                                onClick={() => setActiveUploadId(a.id)}
+                                className="w-full rounded-[2px] text-xs"
+                              >
+                                {sub ? 'Kirim Ulang Tugas' : 'Kumpulkan Tugas'}
+                              </Button>
+                            )}
                           </div>
 
-                          {sub && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-border bg-muted/30 p-2.5 text-xs">
-                              <span className="text-muted-foreground">
-                                Terkumpul:{' '}
-                                <span className="font-semibold text-foreground">
-                                  {new Date(sub.submitted_at).toLocaleString('id-ID')}
-                                </span>
-                              </span>
-                              {sub.web_view_link && (
-                                <a
-                                  href={sub.web_view_link}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1 font-semibold text-foreground hover:underline"
-                                >
-                                  <ExternalLink className="h-3 w-3" /> Lihat File di Drive
-                                </a>
-                              )}
-                              {sub.feedback && (
-                                <p className="w-full text-muted-foreground pt-1 border-t border-border mt-1">
-                                  Catatan Guru: {sub.feedback}
-                                </p>
-                              )}
-                            </div>
-                          )}
-
+                          {/* Form Uploader jika dibuka */}
                           {isUploaderOpen && (
-                            <div className="pt-2 border-t border-border">
+                            <div className="relative z-10 pt-2 border-t border-border">
                               <FileUploader
-                                title={`Kirim Tugas: ${a.judul}`}
+                                title={`Kirim: ${a.judul}`}
                                 description="Pilih foto tugas atau PDF dari perangkat Anda."
                                 maxFiles={1}
                                 maxSizeMB={10}
-                                acceptedLabel="Foto (JPG, PNG) atau PDF · Maksimal 10 MB"
-                                submitLabel={
-                                  uploadMutation.isPending ? 'Mengunggah...' : 'Kirim Sekarang'
-                                }
+                                acceptedLabel="Foto (JPG, PNG) atau PDF · Maks 10 MB"
+                                submitLabel={uploadMutation.isPending ? 'Mengunggah...' : 'Kirim Sekarang'}
                                 cancelLabel="Batal"
                                 onCancel={() => setActiveUploadId(null)}
                                 onSubmit={(files) => {
