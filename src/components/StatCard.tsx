@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
+import { DecorativeWave, type WaveVariant } from '@/components/DecorativeWave'
 
 interface StatCardProps {
   label: string
@@ -8,6 +8,7 @@ interface StatCardProps {
   detail: string
   icon: LucideIcon
   tone?: string
+  variant?: WaveVariant
 }
 
 export function StatCard({
@@ -15,29 +16,32 @@ export function StatCard({
   value,
   detail,
   icon: Icon,
-  tone = 'bg-lime-300',
+  variant,
 }: StatCardProps) {
   return (
-    <Card className="flex min-h-28 flex-col justify-between rounded-2xl border-0 bg-card py-4 shadow-primary dark:bg-muted">
-      <CardHeader className="flex flex-row items-center gap-2.5 space-y-0 px-4 pb-2 pt-0">
-        <div
-          className={cn(
-            'flex items-center justify-center rounded-full p-2 shadow-[inset_0_1px_8px_1px_rgba(255,255,255,0.6),inset_0_-1px_8px_2px_rgba(0,0,0,0.3)]',
-            tone
-          )}
-        >
-          <Icon className="size-4 text-black" />
-        </div>
-        <CardTitle className="text-sm font-medium text-muted-foreground">
+    <Card className="relative overflow-hidden flex flex-col justify-between rounded-[3px] border border-border bg-white p-4 group hover:border-black transition-colors">
+      <div className="relative z-10 flex items-center justify-between">
+        <span className="text-xs font-medium text-muted-foreground">
           {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-4 pb-0 pt-0">
-        <div className="text-3xl font-semibold tracking-tight text-foreground">
+        </span>
+        <div className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-border bg-muted/50 text-foreground">
+          <Icon className="size-3.5" />
+        </div>
+      </div>
+
+      {variant && (
+        <DecorativeWave
+          variant={variant}
+          className="absolute -right-2 -bottom-2 w-28 h-20 sm:w-32 sm:h-22 opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+        />
+      )}
+
+      <div className="relative z-10 mt-3">
+        <div className="text-2xl font-bold tracking-tight text-foreground">
           {value}
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
-      </CardContent>
+        <p className="mt-1 text-[11px] text-muted-foreground">{detail}</p>
+      </div>
     </Card>
   )
 }
