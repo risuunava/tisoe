@@ -96,22 +96,14 @@ export function Layout({ children }: { children: ReactNode }) {
         } as CSSProperties
       }
     >
-      <Sidebar collapsible="icon" className="no-print border-r border-gray-200 bg-white">
-        <SidebarHeader className="p-3 border-b border-gray-100">
-          <SidebarMenu>
-            <SidebarMenuItem className="flex items-center justify-between gap-2">
-              <SidebarMenuButton
-                asChild
-                size="lg"
-                className="h-10 px-2 group-data-[collapsible=icon]:hidden hover:bg-transparent"
-              >
-                <Link to={profile?.role === 'admin' ? '/admin' : '/guru'}>
-                  <img src="/logo.png" alt="Tisoe Logo" className="h-7 w-auto object-contain" />
-                </Link>
-              </SidebarMenuButton>
-              <SidebarTrigger />
-            </SidebarMenuItem>
-          </SidebarMenu>
+      <Sidebar collapsible="none" className="no-print border-r border-gray-200 bg-white">
+        <SidebarHeader className="p-3 border-b border-gray-100 h-14 flex items-center justify-start">
+          <Link
+            to={profile?.role === 'admin' ? '/admin' : '/guru'}
+            className="flex items-center px-1"
+          >
+            <img src="/logo.png" alt="Tisoe Logo" className="h-7 w-auto object-contain" />
+          </Link>
         </SidebarHeader>
 
         <SidebarContent className="gap-3 p-3">
@@ -239,7 +231,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        <main className="p-4 sm:p-6 mx-auto max-w-7xl">
+        <main className="w-full flex-1 p-4 sm:p-6">
           {children}
         </main>
       </SidebarInset>
