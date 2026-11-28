@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
-import { Card } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 
 export function DriveCallbackPage() {
   const [params] = useSearchParams()
@@ -16,7 +16,9 @@ export function DriveCallbackPage() {
 
     if (errorParam || !code) {
       setStatus('error')
-      setMessage(errorParam ? `OAuth dibatalkan: ${errorParam}` : 'Kode OAuth tidak ditemukan.')
+      setMessage(
+        errorParam ? `OAuth dibatalkan: ${errorParam}` : 'Kode OAuth tidak ditemukan.'
+      )
       return
     }
 
@@ -40,21 +42,23 @@ export function DriveCallbackPage() {
   }, [params, navigate])
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <Card className="w-full max-w-sm space-y-4 text-center">
-        <h1 className="font-semibold text-slate-900">Koneksi Google Drive</h1>
-        <p
-          className={`text-sm ${
-            status === 'error' ? 'text-red-600' : 'text-slate-600'
-          }`}
-        >
-          {message}
-        </p>
-        {status !== 'loading' && (
-          <Button onClick={() => navigate('/guru', { replace: true })}>
-            Kembali ke Beranda Guru
-          </Button>
-        )}
+    <div className="web3-dashboard flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+      <Card className="w-full max-w-sm rounded-2xl border-0 shadow-primary dark:bg-muted">
+        <CardContent className="space-y-4 p-5 text-center">
+          <h1 className="font-semibold">Koneksi Google Drive</h1>
+          <p
+            className={`text-sm ${
+              status === 'error' ? 'text-destructive' : 'text-muted-foreground'
+            }`}
+          >
+            {message}
+          </p>
+          {status !== 'loading' && (
+            <Button onClick={() => navigate('/guru', { replace: true })}>
+              Kembali ke Beranda Guru
+            </Button>
+          )}
+        </CardContent>
       </Card>
     </div>
   )

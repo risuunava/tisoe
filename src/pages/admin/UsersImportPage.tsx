@@ -4,8 +4,17 @@ import Papa from 'papaparse'
 import { Download, KeyRound, Printer, Upload } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Layout } from '@/components/Layout'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import type { ClassItem, Profile } from '@/types/database'
 
 interface ParsedRow {
@@ -153,103 +162,101 @@ export function UsersImportPage() {
 
   return (
     <Layout>
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div className="no-print">
-          <h1 className="text-xl font-bold text-slate-900">Pengguna &amp; Impor CSV</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight">Pengguna &amp; Impor CSV</h1>
+          <p className="text-sm text-muted-foreground">
             Format kolom CSV: <code>role, identifier, nama, no_absen, kelas</code>
           </p>
         </div>
 
-        {/* Impor CSV */}
-        <Card className="no-print space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-semibold text-slate-900">Impor Massal Akun</h2>
-              <p className="text-xs text-slate-500">
-                Password awal dibuat acak dan wajib diganti saat login pertama.
-              </p>
-            </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800">
-              <Upload className="h-4 w-4" />
-              Pilih File CSV
-              <input
-                type="file"
-                accept=".csv"
-                className="hidden"
-                onChange={handleCsvFile}
-              />
-            </label>
-          </div>
-
-          {preview.length > 0 && (
-            <div className="space-y-3">
-              <div className="max-h-60 overflow-auto rounded-lg border border-slate-200">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600">
-                    <tr>
-                      <th className="p-2">Peran</th>
-                      <th className="p-2">NISN / Username</th>
-                      <th className="p-2">Nama</th>
-                      <th className="p-2">Absen</th>
-                      <th className="p-2">Kelas</th>
-                      <th className="p-2">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {preview.map((r, i) => (
-                      <tr key={i} className="border-t border-slate-100">
-                        <td className="p-2 uppercase">{r.role}</td>
-                        <td className="p-2">{r.identifier}</td>
-                        <td className="p-2">{r.nama}</td>
-                        <td className="p-2">{r.no_absen ?? '-'}</td>
-                        <td className="p-2">{r.class_name || '-'}</td>
-                        <td className="p-2">
-                          {r.valid ? (
-                            <span className="text-brand-700">Valid</span>
-                          ) : (
-                            <span className="text-red-600">{r.error}</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <Card className="no-print rounded-2xl border-0 shadow-primary dark:bg-muted">
+          <CardContent className="space-y-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-semibold">Impor Massal Akun</h2>
+                <p className="text-xs text-muted-foreground">
+                  Password awal dibuat acak dan wajib diganti saat login pertama.
+                </p>
               </div>
-              <Button
-                onClick={() => runImport.mutate()}
-                disabled={
-                  runImport.isPending || preview.every((r) => !r.valid)
-                }
-              >
-                {runImport.isPending
-                  ? 'Mengimpor...'
-                  : `Proses ${preview.filter((r) => r.valid).length} Baris Valid`}
-              </Button>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90">
+                <Upload className="h-4 w-4" />
+                Pilih File CSV
+                <input
+                  type="file"
+                  accept=".csv"
+                  className="hidden"
+                  onChange={handleCsvFile}
+                />
+              </label>
             </div>
-          )}
 
-          {importErrors.length > 0 && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-              <p className="font-semibold">Sebagian baris gagal diimpor:</p>
-              <ul className="mt-1 list-disc pl-4">
-                {importErrors.map((err, i) => (
-                  <li key={i}>
-                    Baris {err.row} ({err.identifier}): {err.message}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+            {preview.length > 0 && (
+              <div className="space-y-3">
+                <div className="max-h-60 overflow-auto rounded-xl border border-border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Peran</TableHead>
+                        <TableHead>NISN / Username</TableHead>
+                        <TableHead>Nama</TableHead>
+                        <TableHead>Absen</TableHead>
+                        <TableHead>Kelas</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {preview.map((r, i) => (
+                        <TableRow key={i}>
+                          <TableCell className="uppercase">{r.role}</TableCell>
+                          <TableCell>{r.identifier}</TableCell>
+                          <TableCell>{r.nama}</TableCell>
+                          <TableCell>{r.no_absen ?? '-'}</TableCell>
+                          <TableCell>{r.class_name || '-'}</TableCell>
+                          <TableCell>
+                            {r.valid ? (
+                              <Badge variant="secondary">Valid</Badge>
+                            ) : (
+                              <span className="text-xs text-destructive">{r.error}</span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+                <Button
+                  onClick={() => runImport.mutate()}
+                  disabled={runImport.isPending || preview.every((r) => !r.valid)}
+                >
+                  {runImport.isPending
+                    ? 'Mengimpor...'
+                    : `Proses ${preview.filter((r) => r.valid).length} Baris Valid`}
+                </Button>
+              </div>
+            )}
+
+            {importErrors.length > 0 && (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                <p className="font-semibold">Sebagian baris gagal diimpor:</p>
+                <ul className="mt-1 list-disc pl-4">
+                  {importErrors.map((err, i) => (
+                    <li key={i}>
+                      Baris {err.row} ({err.identifier}): {err.message}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </CardContent>
         </Card>
 
-        {/* Hasil Kredensial untuk Dicetak */}
         {credentials.length > 0 && (
-          <Card className="space-y-3">
-            <div className="no-print flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold text-slate-900">
+          <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
+            <CardHeader className="no-print flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
+              <CardTitle className="text-base">
                 Daftar Kredensial ({credentials.length} akun)
-              </h2>
+              </CardTitle>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={downloadCredentialsCsv}>
                   <Download className="h-4 w-4" /> Unduh CSV
@@ -258,73 +265,80 @@ export function UsersImportPage() {
                   <Printer className="h-4 w-4" /> Cetak
                 </Button>
               </div>
-            </div>
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50">
-                <tr>
-                  <th className="p-2">Peran</th>
-                  <th className="p-2">NISN / Username</th>
-                  <th className="p-2">Nama</th>
-                  <th className="p-2">Password Awal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {credentials.map((c, i) => (
-                  <tr key={i} className="border-t border-slate-100">
-                    <td className="p-2 uppercase">{c.role}</td>
-                    <td className="p-2 font-mono">{c.identifier}</td>
-                    <td className="p-2">{c.nama}</td>
-                    <td className="p-2 font-mono font-semibold">{c.password}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Peran</TableHead>
+                    <TableHead>NISN / Username</TableHead>
+                    <TableHead>Nama</TableHead>
+                    <TableHead>Password Awal</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {credentials.map((c, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="uppercase">{c.role}</TableCell>
+                      <TableCell className="font-mono">{c.identifier}</TableCell>
+                      <TableCell>{c.nama}</TableCell>
+                      <TableCell className="font-mono font-semibold">{c.password}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
           </Card>
         )}
 
-        {/* Daftar Pengguna & Reset Password */}
-        <Card className="no-print space-y-3">
-          <h2 className="font-semibold text-slate-900">
-            Daftar Akun ({users.length})
-          </h2>
-          {resetNotice && (
-            <div className="rounded-lg border border-brand-600/30 bg-brand-50 p-3 text-sm font-medium text-brand-800">
-              {resetNotice}
+        <Card className="no-print rounded-2xl border-0 shadow-primary dark:bg-muted">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Daftar Akun ({users.length})</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {resetNotice && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                {resetNotice}
+              </div>
+            )}
+            <div className="max-h-96 overflow-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Peran</TableHead>
+                    <TableHead>NISN / Username</TableHead>
+                    <TableHead>Nama</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {users.map((u) => (
+                    <TableRow key={u.id}>
+                      <TableCell>
+                        <Badge variant="secondary" className="uppercase">
+                          {u.role}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{u.identifier}</TableCell>
+                      <TableCell>{u.nama}</TableCell>
+                      <TableCell className="text-right">
+                        {u.role !== 'admin' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => resetPassword.mutate(u)}
+                            disabled={resetPassword.isPending}
+                          >
+                            <KeyRound className="h-3.5 w-3.5" /> Reset Password
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
-          )}
-          <div className="max-h-96 overflow-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-500">
-                <tr>
-                  <th className="p-2">Peran</th>
-                  <th className="p-2">NISN / Username</th>
-                  <th className="p-2">Nama</th>
-                  <th className="p-2 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((u) => (
-                  <tr key={u.id} className="border-t border-slate-100">
-                    <td className="p-2 text-xs uppercase text-slate-500">{u.role}</td>
-                    <td className="p-2 font-mono text-xs">{u.identifier}</td>
-                    <td className="p-2">{u.nama}</td>
-                    <td className="p-2 text-right">
-                      {u.role !== 'admin' && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => resetPassword.mutate(u)}
-                          disabled={resetPassword.isPending}
-                        >
-                          <KeyRound className="h-3.5 w-3.5" /> Reset Password
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          </CardContent>
         </Card>
       </div>
     </Layout>

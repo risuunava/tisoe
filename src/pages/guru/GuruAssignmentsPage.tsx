@@ -4,9 +4,11 @@ import { ExternalLink, FolderPlus, Plus } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { Layout } from '@/components/Layout'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { Input } from '@/components/ui/Input'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import type {
   Assignment,
   ClassItem,
@@ -147,7 +149,6 @@ export function GuruAssignmentsPage() {
       if (targetErr) throw targetErr
 
       const firstClass = classes.find((c) => c.id === selectedClasses[0])?.nama
-      // Buat folder di Drive guru (tidak menggagalkan pembuatan tugas jika Drive belum terhubung)
       await supabase.functions
         .invoke('create-assignment-folder', {
           body: { assignmentId: created.id, folderLabel: firstClass },
@@ -186,236 +187,234 @@ export function GuruAssignmentsPage() {
 
   return (
     <Layout>
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Tugas &amp; Penilaian</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight">Tugas &amp; Penilaian</h1>
+          <p className="text-sm text-muted-foreground">
             File tugas murid otomatis tersimpan di Google Drive Anda.
           </p>
         </div>
 
-        <Card>
-          <form onSubmit={createAssignment.mutate} className="space-y-4">
-            <h2 className="font-semibold text-slate-900">Buat Tugas Baru</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Input
-                label="Judul Tugas"
-                placeholder="Contoh: Latihan Bab 1"
-                value={judul}
-                onChange={(e) => setJudul(e.target.value)}
-                required
-              />
+        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Buat Tugas Baru</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={createAssignment.mutate} className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium">Judul Tugas</label>
+                  <Input
+                    placeholder="Contoh: Latihan Bab 1"
+                    value={judul}
+                    onChange={(e) => setJudul(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium">Mata Pelajaran</label>
+                  <select
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={subjectId}
+                    onChange={(e) => setSubjectId(e.target.value)}
+                    required
+                  >
+                    <option value="">Pilih Mata Pelajaran</option>
+                    {availableSubjects.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nama}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div className="space-y-1">
-                <label className="block text-sm font-medium text-slate-700">
-                  Mata Pelajaran
-                </label>
-                <select
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                  value={subjectId}
-                  onChange={(e) => setSubjectId(e.target.value)}
-                  required
-                >
-                  <option value="">Pilih Mata Pelajaran</option>
-                  {availableSubjects.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.nama}
-                    </option>
-                  ))}
-                </select>
+                <label className="block text-sm font-medium">Instruksi Tugas</label>
+                <Textarea
+                  rows={2}
+                  placeholder="Foto halaman buku tulis atau unggah PDF..."
+                  value={instruksi}
+                  onChange={(e) => setInstruksi(e.target.value)}
+                />
               </div>
-            </div>
 
-            <div className="space-y-1">
-              <label className="block text-sm font-medium text-slate-700">
-                Instruksi Tugas
-              </label>
-              <textarea
-                rows={2}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
-                placeholder="Foto halaman buku tulis atau unggah PDF..."
-                value={instruksi}
-                onChange={(e) => setInstruksi(e.target.value)}
-              />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Input
-                label="Tenggat Pengumpulan"
-                type="datetime-local"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                required
-              />
-              <Input
-                label="Skor Maksimal"
-                type="number"
-                min={1}
-                max={1000}
-                value={maxScore}
-                onChange={(e) => setMaxScore(Number(e.target.value))}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <span className="block text-sm font-medium text-slate-700">
-                Kelas Tujuan:
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {availableClasses.map((c) => {
-                  const checked = selectedClasses.includes(c.id)
-                  return (
-                    <button
-                      type="button"
-                      key={c.id}
-                      onClick={() => toggleClass(c.id)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                        checked
-                          ? 'border-brand-700 bg-brand-700 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {c.nama}
-                    </button>
-                  )
-                })}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium">Tenggat Pengumpulan</label>
+                  <Input
+                    type="datetime-local"
+                    value={deadline}
+                    onChange={(e) => setDeadline(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium">Skor Maksimal</label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={1000}
+                    value={maxScore}
+                    onChange={(e) => setMaxScore(Number(e.target.value))}
+                    required
+                  />
+                </div>
               </div>
-            </div>
 
-            {createAssignment.error && (
-              <p className="text-xs text-red-600">
-                {(createAssignment.error as Error).message}
-              </p>
-            )}
+              <div className="space-y-1.5">
+                <span className="block text-sm font-medium">Kelas Tujuan:</span>
+                <div className="flex flex-wrap gap-2">
+                  {availableClasses.map((c) => {
+                    const checked = selectedClasses.includes(c.id)
+                    return (
+                      <Button
+                        type="button"
+                        key={c.id}
+                        size="sm"
+                        variant={checked ? 'default' : 'outline'}
+                        onClick={() => toggleClass(c.id)}
+                      >
+                        {c.nama}
+                      </Button>
+                    )
+                  })}
+                </div>
+              </div>
 
-            <Button type="submit" disabled={createAssignment.isPending}>
-              <Plus className="h-4 w-4" />
-              {createAssignment.isPending ? 'Membuat Tugas...' : 'Publikasikan Tugas'}
-            </Button>
-          </form>
+              {createAssignment.error && (
+                <p className="text-xs text-destructive">
+                  {(createAssignment.error as Error).message}
+                </p>
+              )}
+
+              <Button type="submit" disabled={createAssignment.isPending}>
+                <Plus className="h-4 w-4" />
+                {createAssignment.isPending ? 'Membuat Tugas...' : 'Publikasikan Tugas'}
+              </Button>
+            </form>
+          </CardContent>
         </Card>
 
         <div className="space-y-3">
-          <h2 className="font-semibold text-slate-900">
-            Daftar Tugas ({assignments.length})
-          </h2>
+          <h2 className="font-semibold">Daftar Tugas ({assignments.length})</h2>
           {assignments.map((a) => {
             const isOpen = activeAssignmentId === a.id
             return (
-              <Card key={a.id} className="space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
-                        {subjectMap.get(a.subject_id) ?? 'Mapel'}
-                      </span>
-                      {a.drive_folder_id ? (
-                        <span className="inline-flex items-center gap-1 text-xs text-brand-700">
-                          <FolderPlus className="h-3.5 w-3.5" /> Folder Drive siap
-                        </span>
+              <Card key={a.id} className="rounded-2xl border-0 shadow-primary dark:bg-muted">
+                <CardContent className="space-y-3 p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary">
+                          {subjectMap.get(a.subject_id) ?? 'Mapel'}
+                        </Badge>
+                        {a.drive_folder_id ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            <FolderPlus className="h-3.5 w-3.5" /> Folder Drive siap
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            Folder Drive dibuat otomatis saat upload
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-1 font-semibold">{a.judul}</h3>
+                      <p className="text-xs text-muted-foreground">
+                        Tenggat: {new Date(a.deadline).toLocaleString('id-ID')} · Skor maks{' '}
+                        {a.max_score}
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveAssignmentId(isOpen ? null : a.id)}
+                    >
+                      {isOpen ? 'Tutup Pengumpulan' : 'Lihat Pengumpulan'}
+                    </Button>
+                  </div>
+
+                  {isOpen && (
+                    <div className="border-t border-border pt-3">
+                      {submissions.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">
+                          Belum ada murid yang mengumpulkan tugas ini.
+                        </p>
                       ) : (
-                        <span className="text-xs text-slate-400">
-                          Folder Drive dibuat otomatis saat upload
-                        </span>
+                        <div className="space-y-2">
+                          {submissions.map((sub) => {
+                            const st = studentMap.get(sub.student_id)
+                            return (
+                              <div
+                                key={sub.id}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/60 p-3 text-sm"
+                              >
+                                <div>
+                                  <p className="font-medium">
+                                    {st?.no_absen ? `${st.no_absen}. ` : ''}
+                                    {st?.nama ?? sub.student_id}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    Status:{' '}
+                                    <span className="uppercase">{sub.status}</span> ·{' '}
+                                    {new Date(sub.submitted_at).toLocaleString('id-ID')}
+                                  </p>
+                                  {sub.web_view_link && (
+                                    <a
+                                      href={sub.web_view_link}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sidebar-primary hover:underline"
+                                    >
+                                      <ExternalLink className="h-3.5 w-3.5" /> Buka File
+                                      di Drive
+                                    </a>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <Input
+                                    type="number"
+                                    min={0}
+                                    max={a.max_score}
+                                    placeholder="Nilai"
+                                    className="w-20"
+                                    value={scores[sub.id] ?? sub.score ?? ''}
+                                    onChange={(e) =>
+                                      setScores((prev) => ({
+                                        ...prev,
+                                        [sub.id]: e.target.value,
+                                      }))
+                                    }
+                                  />
+                                  <Input
+                                    type="text"
+                                    placeholder="Umpan balik..."
+                                    className="w-40"
+                                    value={feedbacks[sub.id] ?? sub.feedback ?? ''}
+                                    onChange={(e) =>
+                                      setFeedbacks((prev) => ({
+                                        ...prev,
+                                        [sub.id]: e.target.value,
+                                      }))
+                                    }
+                                  />
+                                  <Button
+                                    size="sm"
+                                    onClick={() => gradeSubmission.mutate(sub)}
+                                    disabled={gradeSubmission.isPending}
+                                  >
+                                    Simpan Nilai
+                                  </Button>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
                       )}
                     </div>
-                    <h3 className="mt-1 font-semibold text-slate-900">{a.judul}</h3>
-                    <p className="text-xs text-slate-500">
-                      Tenggat: {new Date(a.deadline).toLocaleString('id-ID')} · Skor maks{' '}
-                      {a.max_score}
-                    </p>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setActiveAssignmentId(isOpen ? null : a.id)
-                    }
-                  >
-                    {isOpen ? 'Tutup Pengumpulan' : 'Lihat Pengumpulan'}
-                  </Button>
-                </div>
-
-                {isOpen && (
-                  <div className="border-t border-slate-100 pt-3">
-                    {submissions.length === 0 ? (
-                      <p className="text-xs text-slate-500">
-                        Belum ada murid yang mengumpulkan tugas ini.
-                      </p>
-                    ) : (
-                      <div className="space-y-2">
-                        {submissions.map((sub) => {
-                          const st = studentMap.get(sub.student_id)
-                          return (
-                            <div
-                              key={sub.id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm"
-                            >
-                              <div>
-                                <p className="font-medium text-slate-900">
-                                  {st?.no_absen ? `${st.no_absen}. ` : ''}
-                                  {st?.nama ?? sub.student_id}
-                                </p>
-                                <p className="text-xs text-slate-500">
-                                  Status:{' '}
-                                  <span className="uppercase">{sub.status}</span> ·{' '}
-                                  {new Date(sub.submitted_at).toLocaleString('id-ID')}
-                                </p>
-                                {sub.web_view_link && (
-                                  <a
-                                    href={sub.web_view_link}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
-                                  >
-                                    <ExternalLink className="h-3.5 w-3.5" /> Buka File
-                                    di Drive
-                                  </a>
-                                )}
-                              </div>
-
-                              <div className="flex flex-wrap items-center gap-2">
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={a.max_score}
-                                  placeholder="Nilai"
-                                  className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm"
-                                  value={scores[sub.id] ?? sub.score ?? ''}
-                                  onChange={(e) =>
-                                    setScores((prev) => ({
-                                      ...prev,
-                                      [sub.id]: e.target.value,
-                                    }))
-                                  }
-                                />
-                                <input
-                                  type="text"
-                                  placeholder="Umpan balik..."
-                                  className="w-40 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm"
-                                  value={feedbacks[sub.id] ?? sub.feedback ?? ''}
-                                  onChange={(e) =>
-                                    setFeedbacks((prev) => ({
-                                      ...prev,
-                                      [sub.id]: e.target.value,
-                                    }))
-                                  }
-                                />
-                                <Button
-                                  size="sm"
-                                  onClick={() => gradeSubmission.mutate(sub)}
-                                  disabled={gradeSubmission.isPending}
-                                >
-                                  Simpan Nilai
-                                </Button>
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
+                  )}
+                </CardContent>
               </Card>
             )
           })}

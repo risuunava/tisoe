@@ -4,9 +4,11 @@ import { ExternalLink, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { Layout } from '@/components/Layout'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { Input } from '@/components/ui/Input'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import type {
   ClassItem,
   Material,
@@ -136,156 +138,156 @@ export function GuruMaterialsPage() {
 
   return (
     <Layout>
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Materi Pembelajaran</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight">Materi Pembelajaran</h1>
+          <p className="text-sm text-muted-foreground">
             Buat materi sekali lalu publikasikan ke satu atau banyak kelas.
           </p>
         </div>
 
-        <Card>
-          <form onSubmit={createMaterial.mutate} className="space-y-4">
-            <h2 className="font-semibold text-slate-900">Buat Materi Baru</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Input
-                label="Judul Materi"
-                placeholder="Contoh: Persamaan Linear Satu Variabel"
-                value={judul}
-                onChange={(e) => setJudul(e.target.value)}
-                required
-              />
+        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Buat Materi Baru</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={createMaterial.mutate} className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium">Judul Materi</label>
+                  <Input
+                    placeholder="Contoh: Persamaan Linear Satu Variabel"
+                    value={judul}
+                    onChange={(e) => setJudul(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium">Mata Pelajaran</label>
+                  <select
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={subjectId}
+                    onChange={(e) => setSubjectId(e.target.value)}
+                    required
+                  >
+                    <option value="">Pilih Mata Pelajaran</option>
+                    {availableSubjects.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nama}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div className="space-y-1">
-                <label className="block text-sm font-medium text-slate-700">
-                  Mata Pelajaran
-                </label>
-                <select
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                  value={subjectId}
-                  onChange={(e) => setSubjectId(e.target.value)}
-                  required
-                >
-                  <option value="">Pilih Mata Pelajaran</option>
-                  {availableSubjects.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.nama}
-                    </option>
-                  ))}
-                </select>
+                <label className="block text-sm font-medium">Ringkasan / Isi Materi</label>
+                <Textarea
+                  rows={3}
+                  placeholder="Tulis penjelasan singkat atau instruksi belajar..."
+                  value={isi}
+                  onChange={(e) => setIsi(e.target.value)}
+                />
               </div>
-            </div>
 
-            <div className="space-y-1">
-              <label className="block text-sm font-medium text-slate-700">
-                Ringkasan / Isi Materi
-              </label>
-              <textarea
-                rows={3}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
-                placeholder="Tulis penjelasan singkat atau instruksi belajar..."
-                value={isi}
-                onChange={(e) => setIsi(e.target.value)}
-              />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Input
-                label="Tautan YouTube (opsional)"
-                placeholder="https://youtube.com/watch?v=..."
-                value={youtubeUrl}
-                onChange={(e) => setYoutubeUrl(e.target.value)}
-              />
-              <div className="space-y-1">
-                <label className="block text-sm font-medium text-slate-700">
-                  Status
-                </label>
-                <select
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                  value={status}
-                  onChange={(e) =>
-                    setStatus(e.target.value as 'published' | 'draft')
-                  }
-                >
-                  <option value="published">Langsung Terbitkan</option>
-                  <option value="draft">Simpan sebagai Draft</option>
-                </select>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium">
+                    Tautan YouTube (opsional)
+                  </label>
+                  <Input
+                    placeholder="https://youtube.com/watch?v=..."
+                    value={youtubeUrl}
+                    onChange={(e) => setYoutubeUrl(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium">Status</label>
+                  <select
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={status}
+                    onChange={(e) =>
+                      setStatus(e.target.value as 'published' | 'draft')
+                    }
+                  >
+                    <option value="published">Langsung Terbitkan</option>
+                    <option value="draft">Simpan sebagai Draft</option>
+                  </select>
+                </div>
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <span className="block text-sm font-medium text-slate-700">
-                Publikasikan ke Kelas:
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {availableClasses.map((c) => {
-                  const checked = selectedClasses.includes(c.id)
-                  return (
-                    <button
-                      type="button"
-                      key={c.id}
-                      onClick={() => toggleClass(c.id)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                        checked
-                          ? 'border-brand-700 bg-brand-700 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {c.nama}
-                    </button>
-                  )
-                })}
+              <div className="space-y-1.5">
+                <span className="block text-sm font-medium">
+                  Publikasikan ke Kelas:
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {availableClasses.map((c) => {
+                    const checked = selectedClasses.includes(c.id)
+                    return (
+                      <Button
+                        type="button"
+                        key={c.id}
+                        size="sm"
+                        variant={checked ? 'default' : 'outline'}
+                        onClick={() => toggleClass(c.id)}
+                      >
+                        {c.nama}
+                      </Button>
+                    )
+                  })}
+                </div>
               </div>
-            </div>
 
-            {createMaterial.error && (
-              <p className="text-xs text-red-600">
-                {(createMaterial.error as Error).message}
-              </p>
-            )}
+              {createMaterial.error && (
+                <p className="text-xs text-destructive">
+                  {(createMaterial.error as Error).message}
+                </p>
+              )}
 
-            <Button type="submit" disabled={createMaterial.isPending}>
-              <Plus className="h-4 w-4" />
-              {createMaterial.isPending ? 'Menyimpan...' : 'Simpan Materi'}
-            </Button>
-          </form>
+              <Button type="submit" disabled={createMaterial.isPending}>
+                <Plus className="h-4 w-4" />
+                {createMaterial.isPending ? 'Menyimpan...' : 'Simpan Materi'}
+              </Button>
+            </form>
+          </CardContent>
         </Card>
 
         <div className="space-y-3">
-          <h2 className="font-semibold text-slate-900">
-            Daftar Materi Anda ({materials.length})
-          </h2>
+          <h2 className="font-semibold">Daftar Materi Anda ({materials.length})</h2>
           {materials.map((m) => (
-            <Card key={m.id} className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
-                    {subjectMap.get(m.subject_id) ?? 'Mapel'}
-                  </span>
-                  <span className="text-xs uppercase text-slate-400">
-                    {m.status}
-                  </span>
+            <Card key={m.id} className="rounded-2xl border-0 shadow-primary dark:bg-muted">
+              <CardContent className="flex items-start justify-between gap-3 p-5">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary">
+                      {subjectMap.get(m.subject_id) ?? 'Mapel'}
+                    </Badge>
+                    <span className="text-xs uppercase text-muted-foreground">
+                      {m.status}
+                    </span>
+                  </div>
+                  <h3 className="font-semibold">{m.judul}</h3>
+                  {m.isi && <p className="text-sm text-muted-foreground">{m.isi}</p>}
+                  {m.youtube_url && (
+                    <a
+                      href={m.youtube_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-sidebar-primary hover:underline"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" /> Tonton Video YouTube
+                    </a>
+                  )}
                 </div>
-                <h3 className="font-semibold text-slate-900">{m.judul}</h3>
-                {m.isi && <p className="text-sm text-slate-600">{m.isi}</p>}
-                {m.youtube_url && (
-                  <a
-                    href={m.youtube_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" /> Tonton Video YouTube
-                  </a>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => deleteMaterial.mutate(m.id)}
-                className="text-slate-400 hover:text-red-600"
-                title="Hapus materi"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => deleteMaterial.mutate(m.id)}
+                  className="text-muted-foreground hover:text-destructive"
+                  title="Hapus materi"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </CardContent>
             </Card>
           ))}
         </div>

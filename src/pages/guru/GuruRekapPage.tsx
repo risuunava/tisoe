@@ -5,8 +5,16 @@ import { Download } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { Layout } from '@/components/Layout'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import type {
   Assignment,
   ClassItem,
@@ -163,11 +171,11 @@ export function GuruRekapPage() {
 
   return (
     <Layout>
-      <div className="space-y-4">
+      <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Rekap Nilai</h1>
-            <p className="text-sm text-slate-500">
+            <h1 className="text-2xl font-bold tracking-tight">Rekap Nilai</h1>
+            <p className="text-sm text-muted-foreground">
               Gabungan nilai tugas dan kuis per kelas/mata pelajaran.
             </p>
           </div>
@@ -176,70 +184,70 @@ export function GuruRekapPage() {
           </Button>
         </div>
 
-        <Card className="flex flex-wrap gap-3">
-          <select
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            value={selectedClassId}
-            onChange={(e) => setSelectedClassId(e.target.value)}
-          >
-            <option value="">Semua Kelas</option>
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nama}
-              </option>
-            ))}
-          </select>
-          <select
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            value={selectedSubjectId}
-            onChange={(e) => setSelectedSubjectId(e.target.value)}
-          >
-            <option value="">Semua Mapel</option>
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nama}
-              </option>
-            ))}
-          </select>
+        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
+          <CardContent className="flex flex-wrap gap-3 p-4">
+            <select
+              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+              value={selectedClassId}
+              onChange={(e) => setSelectedClassId(e.target.value)}
+            >
+              <option value="">Semua Kelas</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nama}
+                </option>
+              ))}
+            </select>
+            <select
+              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+              value={selectedSubjectId}
+              onChange={(e) => setSelectedSubjectId(e.target.value)}
+            >
+              <option value="">Semua Mapel</option>
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.nama}
+                </option>
+              ))}
+            </select>
+          </CardContent>
         </Card>
 
-        <Card className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
-              <tr>
-                <th className="p-2">Absen</th>
-                <th className="p-2">Nama Murid</th>
-                {filteredAssignments.map((a) => (
-                  <th key={a.id} className="p-2">
-                    Tugas: {a.judul}
-                  </th>
-                ))}
-                {filteredQuizzes.map((q) => (
-                  <th key={q.id} className="p-2">
-                    Kuis: {q.judul}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {visibleStudents.map((st) => (
-                <tr key={st.id} className="border-t border-slate-100">
-                  <td className="p-2">{st.no_absen ?? '-'}</td>
-                  <td className="p-2 font-medium text-slate-900">{st.nama}</td>
+        <Card className="overflow-x-auto rounded-2xl border-0 shadow-primary dark:bg-muted">
+          <CardContent className="p-4">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Absen</TableHead>
+                  <TableHead>Nama Murid</TableHead>
                   {filteredAssignments.map((a) => (
-                    <td key={a.id} className="p-2">
-                      {getSubmissionScore(a.id, st.id)}
-                    </td>
+                    <TableHead key={a.id}>Tugas: {a.judul}</TableHead>
                   ))}
                   {filteredQuizzes.map((q) => (
-                    <td key={q.id} className="p-2">
-                      {getBestQuizScore(q.id, st.id)}
-                    </td>
+                    <TableHead key={q.id}>Kuis: {q.judul}</TableHead>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visibleStudents.map((st) => (
+                  <TableRow key={st.id}>
+                    <TableCell>{st.no_absen ?? '-'}</TableCell>
+                    <TableCell className="font-medium">{st.nama}</TableCell>
+                    {filteredAssignments.map((a) => (
+                      <TableCell key={a.id}>
+                        {getSubmissionScore(a.id, st.id)}
+                      </TableCell>
+                    ))}
+                    {filteredQuizzes.map((q) => (
+                      <TableCell key={q.id}>
+                        {getBestQuizScore(q.id, st.id)}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
         </Card>
       </div>
     </Layout>
