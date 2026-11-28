@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { KeyRound } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 
 export function ChangePasswordPage() {
   const { profile, refreshProfile, signOut } = useAuth()
@@ -52,56 +52,66 @@ export function ChangePasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <Card className="w-full max-w-sm space-y-4">
-        <div className="flex items-center gap-2.5">
-          <div className="rounded-lg bg-brand-50 p-2 text-brand-700">
-            <KeyRound className="h-5 w-5" />
+    <div className="web3-dashboard flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+      <Card className="w-full max-w-sm rounded-2xl border-0 shadow-primary dark:bg-muted">
+        <CardContent className="space-y-4 p-5">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-full bg-lime-300 shadow-[inset_0_1px_8px_1px_rgba(255,255,255,0.6),inset_0_-1px_8px_2px_rgba(0,0,0,0.3)]">
+              <KeyRound className="h-5 w-5 text-black" />
+            </div>
+            <div>
+              <h1 className="font-semibold">Ganti Password Awal</h1>
+              <p className="text-xs text-muted-foreground">
+                Demi keamanan akun {profile?.nama}, buat password baru.
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-semibold text-slate-900">Ganti Password Awal</h1>
-            <p className="text-xs text-slate-500">
-              Demi keamanan akun {profile?.nama}, buat password baru.
-            </p>
-          </div>
-        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <Input
-            id="new-pass"
-            type="password"
-            label="Password Baru"
-            placeholder="Minimal 6 karakter"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <Input
-            id="confirm-pass"
-            type="password"
-            label="Ulangi Password Baru"
-            placeholder="Ketik ulang password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            required
-          />
-          {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
-              {error}
-            </p>
-          )}
-          <Button type="submit" className="w-full" disabled={saving}>
-            {saving ? 'Menyimpan...' : 'Simpan Password Baru'}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className="w-full"
-            onClick={signOut}
-          >
-            Keluar
-          </Button>
-        </form>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="space-y-1">
+              <label htmlFor="new-pass" className="block text-sm font-medium">
+                Password Baru
+              </label>
+              <Input
+                id="new-pass"
+                type="password"
+                placeholder="Minimal 6 karakter"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="confirm-pass" className="block text-sm font-medium">
+                Ulangi Password Baru
+              </label>
+              <Input
+                id="confirm-pass"
+                type="password"
+                placeholder="Ketik ulang password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                required
+              />
+            </div>
+            {error && (
+              <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {error}
+              </p>
+            )}
+            <Button type="submit" className="w-full" disabled={saving}>
+              {saving ? 'Menyimpan...' : 'Simpan Password Baru'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              onClick={signOut}
+            >
+              Keluar
+            </Button>
+          </form>
+        </CardContent>
       </Card>
     </div>
   )
