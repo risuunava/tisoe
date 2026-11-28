@@ -10,10 +10,14 @@ import { PlottingPage } from '@/pages/admin/PlottingPage'
 import { GuruDashboardPage } from '@/pages/guru/GuruDashboardPage'
 import { GuruMaterialsPage } from '@/pages/guru/GuruMaterialsPage'
 import { GuruAssignmentsPage } from '@/pages/guru/GuruAssignmentsPage'
+import { GuruQuizzesPage } from '@/pages/guru/GuruQuizzesPage'
+import { GuruRekapPage } from '@/pages/guru/GuruRekapPage'
 import { DriveCallbackPage } from '@/pages/guru/DriveCallbackPage'
 import { MuridDashboardPage } from '@/pages/murid/MuridDashboardPage'
 import { MuridMaterialsPage } from '@/pages/murid/MuridMaterialsPage'
 import { MuridAssignmentsPage } from '@/pages/murid/MuridAssignmentsPage'
+import { MuridQuizzesPage } from '@/pages/murid/MuridQuizzesPage'
+import { MuridGradesPage } from '@/pages/murid/MuridGradesPage'
 import type { UserRole } from '@/types/database'
 
 const queryClient = new QueryClient({
@@ -131,6 +135,22 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/guru/kuis"
+              element={
+                <ProtectedRoute allowedRoles={['guru']}>
+                  <GuruQuizzesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/guru/rekap"
+              element={
+                <ProtectedRoute allowedRoles={['guru']}>
+                  <GuruRekapPage />
+                </ProtectedRoute>
+              }
+            />
 
             <Route
               path="/"
@@ -153,6 +173,22 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['murid']}>
                   <MuridAssignmentsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/kuis"
+              element={
+                <ProtectedRoute allowedRoles={['murid']}>
+                  <MuridQuizzesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/nilai"
+              element={
+                <ProtectedRoute allowedRoles={['murid']}>
+                  <MuridGradesPage />
                 </ProtectedRoute>
               }
             />
