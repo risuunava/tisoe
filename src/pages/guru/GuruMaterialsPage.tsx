@@ -12,7 +12,7 @@ import {
   Upload,
   X,
 } from 'lucide-react'
-import { FaGoogleDrive } from 'react-icons/fa'
+import { FaGoogleDrive, FaYoutube } from 'react-icons/fa'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { Layout } from '@/components/Layout'
@@ -50,6 +50,9 @@ export function GuruMaterialsPage() {
 
   // State Lampiran Berkas / Google Drive
   const [fileMode, setFileMode] = useState<'link' | 'upload'>('link')
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [filterSubjectId, setFilterSubjectId] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
   const [driveLink, setDriveLink] = useState('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [existingAttachment, setExistingAttachment] = useState<MaterialAttachment | null>(null)
@@ -155,9 +158,11 @@ export function GuruMaterialsPage() {
     setSelectedFile(null)
     setExistingAttachment(null)
     setFileMode('link')
+    setIsFormOpen(false)
   }
 
   async function startEdit(m: Material) {
+    setIsFormOpen(true)
     setEditingMaterialId(m.id)
     setJudul(m.judul)
     setIsi(cleanMaterialText(m.isi))
@@ -286,6 +291,7 @@ export function GuruMaterialsPage() {
     },
     onSuccess: () => {
       cancelEdit()
+      setIsFormOpen(false)
       qc.invalidateQueries({ queryKey: ['guru_materials'] })
       qc.invalidateQueries({ queryKey: ['all_material_targets'] })
     },
@@ -352,6 +358,7 @@ export function GuruMaterialsPage() {
     },
     onSuccess: () => {
       cancelEdit()
+      setIsFormOpen(false)
       qc.invalidateQueries({ queryKey: ['guru_materials'] })
       qc.invalidateQueries({ queryKey: ['all_material_targets'] })
     },
@@ -374,31 +381,66 @@ export function GuruMaterialsPage() {
   const isPending = createMaterial.isPending || updateMaterial.isPending || uploadingFile
   const formError = createMaterial.error || updateMaterial.error
 
+  const filteredMaterials = materials.filter((m) => {
+    const matchSubject = !filterSubjectId || m.subject_id === filterSubjectId
+    const matchSearch =
+      !searchQuery.trim() ||
+      m.judul.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (m.isi && m.isi.toLowerCase().includes(searchQuery.toLowerCase()))
+    return matchSubject && matchSearch
+  })
+
   return (
     <Layout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-base font-bold text-foreground">Materi Pembelajaran</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Buat, edit, dan bagikan materi pembelajaran (video, berkas, atau tautan Google Drive) ke kelas Anda.
-          </p>
+        {/* Header Halaman dengan Tombol Aksi Utama */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 className="text-base font-bold text-foreground">Materi Pembelajaran</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Kelola dan bagikan materi pembelajaran (video, berkas, atau tautan Google Drive) ke kelas Anda.
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={() => {
+              if (isFormOpen && isEditing) {
+                cancelEdit()
+              } else {
+                setIsFormOpen(!isFormOpen)
+              }
+            }}
+            className="h-8 rounded-[3px] text-xs font-semibold bg-black text-white hover:bg-gray-800 shrink-0 self-start sm:self-auto"
+          >
+            {isFormOpen ? (
+              <>
+                <X className="h-3.5 w-3.5 mr-1.5" />
+                <span>{isEditing ? 'Batal Edit' : 'Tutup Formulir'}</span>
+              </>
+            ) : (
+              <>
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                <span>Buat Materi Baru</span>
+              </>
+            )}
+          </Button>
         </div>
 
-        {/* Card Form: Buat / Edit Materi */}
-        <Card className={isEditing ? 'border-black ring-1 ring-black/10' : ''}>
-          <CardHeader className="py-3 px-4 border-b border-border">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <CardTitle className="text-xs font-semibold">
-                  {isEditing ? 'Edit Materi Pembelajaran' : 'Buat Materi Baru'}
-                </CardTitle>
-                {isEditing && (
-                  <Badge variant="secondary" className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal">
-                    Mode Edit
-                  </Badge>
-                )}
-              </div>
-              {isEditing && (
+        {/* Card Form: Buat / Edit Materi (Hanya Muncul Jika isFormOpen Aktif) */}
+        {isFormOpen && (
+          <Card className={isEditing ? 'border-black ring-1 ring-black/10' : ''}>
+            <CardHeader className="py-3 px-4 border-b border-border">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CardTitle className="text-xs font-semibold">
+                    {isEditing ? 'Edit Materi Pembelajaran' : 'Buat Materi Baru'}
+                  </CardTitle>
+                  {isEditing && (
+                    <Badge variant="secondary" className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal">
+                      Mode Edit
+                    </Badge>
+                  )}
+                </div>
                 <Button
                   type="button"
                   variant="ghost"
@@ -407,11 +449,10 @@ export function GuruMaterialsPage() {
                   className="h-6 text-xs px-2 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3 w-3 mr-1" />
-                  <span>Batal Edit</span>
+                  <span>{isEditing ? 'Batal Edit' : 'Tutup'}</span>
                 </Button>
-              )}
-            </div>
-          </CardHeader>
+              </div>
+            </CardHeader>
 
           <CardContent className="p-4">
             <form onSubmit={isEditing ? updateMaterial.mutate : createMaterial.mutate} className="space-y-3.5">
@@ -641,23 +682,62 @@ export function GuruMaterialsPage() {
             </form>
           </CardContent>
         </Card>
+        )}
 
         {/* Daftar Materi Guru */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Daftar Materi Anda ({materials.length})
+              Daftar Materi Anda ({filteredMaterials.length})
             </h2>
+
+            {/* Quick Filter & Search Bar */}
+            {materials.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  placeholder="Cari materi..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-7 w-40 sm:w-48 text-xs rounded-[3px]"
+                />
+                <select
+                  className="h-7 rounded-[3px] border border-input bg-white px-2 text-xs text-foreground focus:outline-none focus:border-black"
+                  value={filterSubjectId}
+                  onChange={(e) => setFilterSubjectId(e.target.value)}
+                >
+                  <option value="">Semua Mapel</option>
+                  {subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nama}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           {materials.length === 0 ? (
             <Card>
+              <CardContent className="p-8 text-center text-xs text-muted-foreground space-y-3">
+                <p>Belum ada materi pembelajaran yang dibuat.</p>
+                <Button
+                  type="button"
+                  onClick={() => setIsFormOpen(true)}
+                  className="h-8 rounded-[3px] text-xs font-semibold bg-black text-white hover:bg-gray-800"
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  Buat Materi Pertama Anda
+                </Button>
+              </CardContent>
+            </Card>
+          ) : filteredMaterials.length === 0 ? (
+            <Card>
               <CardContent className="p-8 text-center text-xs text-muted-foreground">
-                Belum ada materi pembelajaran yang dibuat. Silakan isi formulir di atas untuk membuat materi pertama Anda.
+                Tidak ada materi yang sesuai dengan pencarian atau filter Anda.
               </CardContent>
             </Card>
           ) : (
-            materials.map((m) => {
+            filteredMaterials.map((m) => {
               const materialTargetClassNames = allTargets
                 .filter((t) => t.material_id === m.id)
                 .map((t) => classMap.get(t.class_id))
@@ -705,38 +785,38 @@ export function GuruMaterialsPage() {
                         </p>
                       )}
 
-                      {/* File Lampiran / Tautan Drive */}
-                      {attachment && (
+                      {/* File Lampiran / Tautan Drive & Video YouTube */}
+                      {(attachment || m.youtube_url) && (
                         <div className="pt-1 flex flex-wrap items-center gap-2">
-                          <a
-                            href={attachment.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-[2px] border border-border bg-gray-50 px-2.5 py-1 text-xs font-medium text-black hover:bg-black hover:text-white transition-colors"
-                          >
-                            {attachment.isDriveLink ? (
-                              <FaGoogleDrive className="h-3.5 w-3.5 text-emerald-600" />
-                            ) : (
-                              <FileText className="h-3.5 w-3.5" />
-                            )}
-                            <span className="truncate max-w-[280px]">{attachment.name}</span>
-                            <ExternalLink className="h-3 w-3 ml-0.5" />
-                          </a>
-                        </div>
-                      )}
+                          {attachment && (
+                            <a
+                              href={attachment.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-[2px] border border-border bg-gray-50 px-2.5 py-1 text-xs font-medium text-black hover:bg-black hover:text-white transition-colors group"
+                            >
+                              {attachment.isDriveLink ? (
+                                <FaGoogleDrive className="h-3.5 w-3.5 text-emerald-600 group-hover:text-white transition-colors" />
+                              ) : (
+                                <FileText className="h-3.5 w-3.5" />
+                              )}
+                              <span className="truncate max-w-[280px]">{attachment.name}</span>
+                              <ExternalLink className="h-3 w-3 ml-0.5 opacity-70 group-hover:opacity-100" />
+                            </a>
+                          )}
 
-                      {/* Video YouTube */}
-                      {m.youtube_url && (
-                        <div className="pt-0.5">
-                          <a
-                            href={m.youtube_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-black hover:underline"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            <span>Tonton Video YouTube</span>
-                          </a>
+                          {m.youtube_url && (
+                            <a
+                              href={m.youtube_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-[2px] border border-border bg-gray-50 px-2.5 py-1 text-xs font-medium text-black hover:bg-black hover:text-white transition-colors group"
+                            >
+                              <FaYoutube className="h-3.5 w-3.5 text-red-600 group-hover:text-white transition-colors" />
+                              <span>Tonton Video YouTube</span>
+                              <ExternalLink className="h-3 w-3 ml-0.5 opacity-70 group-hover:opacity-100" />
+                            </a>
+                          )}
                         </div>
                       )}
 

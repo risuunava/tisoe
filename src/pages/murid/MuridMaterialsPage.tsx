@@ -9,9 +9,8 @@ import {
   ExternalLink,
   FileText,
   SlidersHorizontal,
-  Video,
 } from 'lucide-react'
-import { FaGoogleDrive } from 'react-icons/fa'
+import { FaGoogleDrive, FaYoutube } from 'react-icons/fa'
 import { supabase } from '@/lib/supabase'
 import { StudentEduLayout } from '@/components/StudentEduLayout'
 import { Button } from '@/components/ui/button'
@@ -301,44 +300,43 @@ export function MuridMaterialsPage() {
                             </p>
                           )}
 
-                          {/* Tombol Akses Berkas / Google Drive */}
-                          {attachment && (
-                            <div className="pt-1.5">
-                              <a
-                                href={attachment.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-2 rounded-[3px] border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-black hover:bg-black hover:text-white transition-all group shadow-2xs"
-                              >
-                                {attachment.isDriveLink ? (
-                                  <FaGoogleDrive className="h-4 w-4 text-emerald-600 group-hover:text-white transition-colors" />
-                                ) : (
-                                  <FileText className="h-4 w-4 text-gray-700 group-hover:text-white transition-colors" />
-                                )}
-                                <span>
-                                  {attachment.isDriveLink
-                                    ? `Buka Dokumen Google Drive`
-                                    : `Unduh / Buka Berkas`}
-                                  {attachment.name ? ` (${attachment.name})` : ''}
-                                </span>
-                                <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70 group-hover:opacity-100" />
-                              </a>
-                            </div>
-                          )}
+                          {/* Tombol Akses Berkas / Google Drive & Video YouTube */}
+                          {(attachment || m.youtube_url) && (
+                            <div className="pt-1.5 flex flex-wrap items-center gap-2">
+                              {attachment && (
+                                <a
+                                  href={attachment.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-2 rounded-[3px] border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-black hover:bg-black hover:text-white transition-all group shadow-2xs"
+                                >
+                                  {attachment.isDriveLink ? (
+                                    <FaGoogleDrive className="h-4 w-4 text-emerald-600 group-hover:text-white transition-colors" />
+                                  ) : (
+                                    <FileText className="h-4 w-4 text-gray-700 group-hover:text-white transition-colors" />
+                                  )}
+                                  <span>
+                                    {attachment.isDriveLink
+                                      ? `Buka Dokumen Google Drive`
+                                      : `Unduh / Buka Berkas`}
+                                    {attachment.name ? ` (${attachment.name})` : ''}
+                                  </span>
+                                  <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70 group-hover:opacity-100" />
+                                </a>
+                              )}
 
-                          {/* Video YouTube */}
-                          {m.youtube_url && (
-                            <div className="pt-0.5">
-                              <a
-                                href={m.youtube_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-[2px] border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground hover:bg-black hover:text-white transition-colors"
-                              >
-                                <Video className="h-3.5 w-3.5" />
-                                <span>Tonton Video Pembelajaran</span>
-                                <ExternalLink className="h-3 w-3 ml-0.5" />
-                              </a>
+                              {m.youtube_url && (
+                                <a
+                                  href={m.youtube_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-2 rounded-[3px] border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-black hover:bg-black hover:text-white transition-all group shadow-2xs"
+                                >
+                                  <FaYoutube className="h-4 w-4 text-red-600 group-hover:text-white transition-colors" />
+                                  <span>Tonton Video YouTube</span>
+                                  <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70 group-hover:opacity-100" />
+                                </a>
+                              )}
                             </div>
                           )}
                         </div>
