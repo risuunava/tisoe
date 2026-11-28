@@ -172,9 +172,9 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <SidebarInset className="bg-[#F3F4F6] min-h-screen">
         <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <SidebarTrigger className="h-8 w-8 rounded-[3px] border border-gray-200 text-gray-700 hover:bg-gray-100 hover:text-black transition-colors" />
-            <span className="hidden text-xs font-semibold text-gray-500 sm:inline">
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="md:hidden" />
+            <span className="text-xs font-semibold text-gray-500">
               Platform Pembelajaran Sekolah
             </span>
           </div>
