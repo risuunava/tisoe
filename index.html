@@ -3,10 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#a3e635" />
-    <title>Tisoe — Platform Pembelajaran Sekolah</title>
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <title>Tisoe | Platform Pembelajaran Sekolah</title>
+    <script>
+      document.documentElement.classList.remove('dark');
+      try { localStorage.removeItem('tisoe_theme'); } catch(e) {}
+    </script>
   </head>
-  <body class="web3-dashboard bg-background text-foreground antialiased">
+  <body class="bg-[#F3F4F6] text-[#111827] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
