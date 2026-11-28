@@ -96,14 +96,22 @@ export function Layout({ children }: { children: ReactNode }) {
         } as CSSProperties
       }
     >
-      <Sidebar collapsible="none" className="no-print border-r border-gray-200 bg-white">
-        <SidebarHeader className="p-3 border-b border-gray-100 h-14 flex items-center justify-start">
-          <Link
-            to={profile?.role === 'admin' ? '/admin' : '/guru'}
-            className="flex items-center px-1"
-          >
-            <img src="/logo.png" alt="Tisoe Logo" className="h-7 w-auto object-contain" />
-          </Link>
+      <Sidebar collapsible="icon" className="no-print border-r border-gray-200 bg-white">
+        <SidebarHeader className="p-3 border-b border-gray-100 h-14 flex items-center justify-between">
+          <SidebarMenu>
+            <SidebarMenuItem className="flex items-center justify-between gap-2">
+              <SidebarMenuButton
+                asChild
+                size="lg"
+                className="h-10 px-1 group-data-[collapsible=icon]:hidden hover:bg-transparent"
+              >
+                <Link to={profile?.role === 'admin' ? '/admin' : '/guru'}>
+                  <img src="/logo.png" alt="Tisoe Logo" className="h-7 w-auto object-contain" />
+                </Link>
+              </SidebarMenuButton>
+              <SidebarTrigger className="h-8 w-8 text-gray-500 hover:text-black hover:bg-gray-100 rounded-[3px]" />
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarHeader>
 
         <SidebarContent className="gap-3 p-3">
@@ -164,8 +172,8 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <SidebarInset className="bg-[#F3F4F6] min-h-screen">
         <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6">
-          <div className="flex items-center gap-2">
-            <SidebarTrigger className="md:hidden" />
+          <div className="flex items-center gap-3">
+            <SidebarTrigger className="h-8 w-8 rounded-[3px] border border-gray-200 text-gray-700 hover:bg-gray-100 hover:text-black transition-colors" />
             <span className="hidden text-xs font-semibold text-gray-500 sm:inline">
               Platform Pembelajaran Sekolah
             </span>
