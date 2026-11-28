@@ -1,23 +1,20 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Award,
   BarChart3,
   BookOpen,
   Calendar,
   ClipboardList,
   FileCheck2,
   Home,
-  Moon,
   ShieldCheck,
   Users,
   WifiOff,
 } from 'lucide-react'
-import { FaSignOutAlt, FaShieldAlt, FaUserCircle } from 'react-icons/fa'
+import { FaSignOutAlt, FaUserCircle } from 'react-icons/fa'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -41,7 +38,6 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from '@/components/ui/sidebar'
-import { ThemeToggle } from './ThemeToggle'
 
 export function Layout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth()
@@ -52,6 +48,7 @@ export function Layout({ children }: { children: ReactNode }) {
   )
 
   useEffect(() => {
+    document.documentElement.classList.remove('dark')
     const onOnline = () => setIsOnline(true)
     const onOffline = () => setIsOnline(false)
     window.addEventListener('online', onOnline)
@@ -76,22 +73,12 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/guru/rekap', label: 'Rekap Nilai', icon: BarChart3 },
   ]
 
-  const muridNav = [
-    { to: '/', label: 'Dashboard', icon: Home },
-    { to: '/materi', label: 'Materi', icon: BookOpen },
-    { to: '/tugas', label: 'Tugas', icon: FileCheck2 },
-    { to: '/kuis', label: 'Kuis', icon: ClipboardList },
-    { to: '/nilai', label: 'Riwayat Nilai', icon: Award },
-  ]
-
   const navItems =
     profile?.role === 'admin'
       ? adminNav
       : profile?.role === 'guru'
         ? guruNav
-        : profile?.role === 'murid'
-          ? muridNav
-          : []
+        : []
 
   const initials = (profile?.nama || 'TS')
     .split(' ')
@@ -101,33 +88,25 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <SidebarProvider
-      className="web3-dashboard min-h-screen bg-background text-foreground"
+      className="min-h-screen bg-[#F3F4F6] text-slate-900 font-sans antialiased"
       style={
         {
-          '--sidebar-width': '16rem',
+          '--sidebar-width': '15rem',
           '--sidebar-width-icon': '3.5rem',
         } as CSSProperties
       }
     >
-      <Sidebar collapsible="icon" className="no-print border-r border-sidebar-border">
-        <SidebarHeader className="p-3">
+      <Sidebar collapsible="icon" className="no-print border-r border-gray-200 bg-white">
+        <SidebarHeader className="p-3 border-b border-gray-100">
           <SidebarMenu>
             <SidebarMenuItem className="flex items-center justify-between gap-2">
               <SidebarMenuButton
                 asChild
                 size="lg"
-                className="h-11 px-2 group-data-[collapsible=icon]:hidden"
+                className="h-10 px-2 group-data-[collapsible=icon]:hidden hover:bg-transparent"
               >
-                <Link to={profile?.role === 'admin' ? '/admin' : profile?.role === 'guru' ? '/guru' : '/'}>
-                  <div className="flex size-8 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground shadow-sm">
-                    T
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-base font-semibold leading-none">Tisoe</span>
-                    <span className="text-[11px] text-muted-foreground">
-                      tisoe.my.id
-                    </span>
-                  </div>
+                <Link to={profile?.role === 'admin' ? '/admin' : '/guru'}>
+                  <img src="/logo.png" alt="Tisoe Logo" className="h-7 w-auto object-contain" />
                 </Link>
               </SidebarMenuButton>
               <SidebarTrigger />
@@ -135,9 +114,9 @@ export function Layout({ children }: { children: ReactNode }) {
           </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent className="gap-4 p-3">
+        <SidebarContent className="gap-3 p-3">
           <SidebarGroup className="p-0">
-            <SidebarGroupLabel className="h-7 px-2 text-xs uppercase tracking-wider text-muted-foreground">
+            <SidebarGroupLabel className="h-7 px-2 text-[10px] uppercase font-semibold tracking-wider text-gray-400">
               Menu Utama
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -152,19 +131,14 @@ export function Layout({ children }: { children: ReactNode }) {
                         isActive={active}
                         tooltip={item.label}
                         className={cn(
-                          'h-9 gap-3 rounded-lg px-3 text-sm font-medium',
+                          'h-8 gap-2.5 rounded-[3px] px-2.5 text-xs font-medium transition-colors',
                           active
-                            ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-primary'
-                            : 'text-muted-foreground'
+                            ? 'bg-black text-white hover:bg-black hover:text-white'
+                            : 'text-gray-700 hover:text-black hover:bg-gray-100'
                         )}
                       >
                         <Link to={item.to}>
-                          <Icon
-                            className={cn(
-                              'size-4',
-                              active ? 'text-sidebar-primary' : ''
-                            )}
-                          />
+                          <Icon className="size-3.5" />
                           <span>{item.label}</span>
                         </Link>
                       </SidebarMenuButton>
@@ -176,18 +150,18 @@ export function Layout({ children }: { children: ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
 
-        <SidebarSeparator />
+        <SidebarSeparator className="bg-gray-100" />
 
-        <SidebarFooter className="gap-2 p-3">
+        <SidebarFooter className="gap-2 p-3 border-t border-gray-100">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
                 tooltip="Kebijakan Privasi"
-                className="h-9 gap-3 rounded-lg px-3 text-sm text-muted-foreground"
+                className="h-8 gap-2.5 rounded-[3px] px-2.5 text-xs text-gray-500 hover:text-black hover:bg-gray-100"
               >
                 <Link to="/privacy">
-                  <ShieldCheck className="size-4" />
+                  <ShieldCheck className="size-3.5" />
                   <span>Kebijakan Privasi</span>
                 </Link>
               </SidebarMenuButton>
@@ -196,106 +170,58 @@ export function Layout({ children }: { children: ReactNode }) {
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="bg-background">
-        <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-md">
+      <SidebarInset className="bg-[#F3F4F6] min-h-screen">
+        <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6">
           <div className="flex items-center gap-2">
             <SidebarTrigger className="md:hidden" />
-            <span className="hidden text-sm font-medium text-muted-foreground sm:inline">
+            <span className="hidden text-xs font-semibold text-gray-500 sm:inline">
               Platform Pembelajaran Sekolah
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+
+          <div className="flex items-center gap-3">
+            <div className="h-6 w-px bg-gray-200 hidden sm:block" />
             {profile && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    variant="secondary"
-                    size="icon"
-                    className="size-9 overflow-hidden rounded-lg p-0 shadow-sm"
+                    variant="ghost"
+                    className="h-9 gap-2.5 px-2 rounded-[3px] hover:bg-gray-50"
                     aria-label="Menu akun"
                   >
-                    <Avatar className="size-9 rounded-lg">
-                      <AvatarFallback className="rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+                    <Avatar className="size-8 rounded-full border border-gray-200">
+                      <AvatarFallback className="rounded-full bg-black text-[10px] font-bold text-white">
                         {initials}
                       </AvatarFallback>
                     </Avatar>
+                    <div className="text-left hidden sm:block">
+                      <p className="text-xs font-semibold leading-tight text-black">{profile.nama}</p>
+                      <p className="text-[10px] text-gray-500 capitalize">{profile.role}</p>
+                    </div>
                   </Button>
                 </DropdownMenuTrigger>
 
-                {/* Gaya dropdown-menu-2 (Watermelon UI) */}
-                <DropdownMenuContent className="w-72 p-0" align="end" sideOffset={8}>
-                  <div className="relative bg-muted p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-sm font-semibold">{profile.nama}</p>
-                      <Badge variant="secondary" className="text-[10px] uppercase">
-                        {profile.role}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      ID: {profile.identifier}
+                <DropdownMenuContent className="w-48 p-1 rounded-md border border-gray-200 shadow-md bg-white" align="end" sideOffset={8}>
+                  <div className="px-3 py-2 text-xs border-b border-gray-100">
+                    <p className="font-semibold text-gray-900 leading-tight">{profile.nama}</p>
+                    <p className="text-gray-500 capitalize text-[11px] mt-0.5">
+                      {profile.role === 'admin' ? 'Administrator' : profile.role === 'guru' ? 'Guru' : 'Murid'}
                     </p>
-                    <div className="absolute bottom-0 left-0 h-px w-full bg-border" />
                   </div>
                   <div className="flex flex-col p-1">
                     <DropdownMenuItem
-                      onClick={() =>
-                        navigate(
-                          profile.role === 'admin'
-                            ? '/admin'
-                            : profile.role === 'guru'
-                              ? '/guru'
-                              : '/'
-                        )
-                      }
-                      className="flex cursor-pointer items-start gap-3 rounded-md p-2"
+                      onClick={() => navigate('/profil')}
+                      className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
                     >
-                      <FaUserCircle className="mt-0.5 shrink-0 text-sm text-muted-foreground" />
-                      <div className="flex flex-col">
-                        <span className="text-sm font-medium">Beranda Akun</span>
-                        <span className="text-xs text-muted-foreground">
-                          Kembali ke dashboard utama
-                        </span>
-                      </div>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => navigate('/privacy')}
-                      className="flex cursor-pointer items-start gap-3 rounded-md p-2"
-                    >
-                      <FaShieldAlt className="mt-0.5 shrink-0 text-sm text-muted-foreground" />
-                      <div className="flex flex-col">
-                        <span className="text-sm font-medium">Kebijakan Privasi</span>
-                        <span className="text-xs text-muted-foreground">
-                          Perlindungan data &amp; Drive
-                        </span>
-                      </div>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => {
-                        const isDark = document.documentElement.classList.toggle('dark')
-                        localStorage.setItem('tisoe_theme', isDark ? 'dark' : 'light')
-                      }}
-                      className="flex cursor-pointer items-start gap-3 rounded-md p-2"
-                    >
-                      <Moon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-                      <div className="flex flex-col">
-                        <span className="text-sm font-medium">Ganti Tema</span>
-                        <span className="text-xs text-muted-foreground">
-                          Mode terang / gelap
-                        </span>
-                      </div>
+                      <FaUserCircle className="size-3.5 text-gray-400" />
+                      <span>Profile saya</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={signOut}
-                      className="mt-1 flex cursor-pointer items-start gap-3 rounded-md p-2 text-destructive focus:text-destructive"
+                      className="mt-0.5 flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50"
                     >
-                      <FaSignOutAlt className="mt-0.5 shrink-0 text-sm" />
-                      <div className="flex flex-col">
-                        <span className="text-sm font-medium">Keluar</span>
-                        <span className="text-xs text-destructive/80">
-                          Akhiri sesi login Anda
-                        </span>
-                      </div>
+                      <FaSignOutAlt className="size-3.5 text-red-500" />
+                      <span>Keluar</span>
                     </DropdownMenuItem>
                   </div>
                 </DropdownMenuContent>
@@ -305,16 +231,15 @@ export function Layout({ children }: { children: ReactNode }) {
         </header>
 
         {!isOnline && (
-          <div className="no-print border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-xs font-medium text-amber-600 dark:text-amber-300">
+          <div className="no-print border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">
             <span className="inline-flex items-center gap-1.5">
               <WifiOff className="h-3.5 w-3.5" />
-              Koneksi internet terputus. Jawaban kuis tetap tersimpan otomatis di
-              perangkat Anda.
+              Koneksi internet terputus.
             </span>
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
+        <main className="p-4 sm:p-6 mx-auto max-w-7xl">
           {children}
         </main>
       </SidebarInset>

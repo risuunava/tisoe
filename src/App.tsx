@@ -14,11 +14,32 @@ import { GuruQuizzesPage } from '@/pages/guru/GuruQuizzesPage'
 import { GuruRekapPage } from '@/pages/guru/GuruRekapPage'
 import { DriveCallbackPage } from '@/pages/guru/DriveCallbackPage'
 import { MuridDashboardPage } from '@/pages/murid/MuridDashboardPage'
+import { MuridSubjectsPage } from '@/pages/murid/MuridSubjectsPage'
 import { MuridMaterialsPage } from '@/pages/murid/MuridMaterialsPage'
 import { MuridAssignmentsPage } from '@/pages/murid/MuridAssignmentsPage'
-import { MuridQuizzesPage } from '@/pages/murid/MuridQuizzesPage'
 import { MuridGradesPage } from '@/pages/murid/MuridGradesPage'
+import { ProfilePage } from '@/pages/ProfilePage'
+import { Layout } from '@/components/Layout'
+import { StudentEduLayout } from '@/components/StudentEduLayout'
 import type { UserRole } from '@/types/database'
+
+/** Renders ProfilePage inside the correct layout based on user role */
+function ProfileRouteWrapper() {
+  const { profile } = useAuth()
+  if (!profile) return null
+  if (profile.role === 'murid') {
+    return (
+      <StudentEduLayout>
+        <ProfilePage />
+      </StudentEduLayout>
+    )
+  }
+  return (
+    <Layout>
+      <ProfilePage />
+    </Layout>
+  )
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -161,6 +182,14 @@ export default function App() {
               }
             />
             <Route
+              path="/mata-pelajaran"
+              element={
+                <ProtectedRoute allowedRoles={['murid']}>
+                  <MuridSubjectsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/materi"
               element={
                 <ProtectedRoute allowedRoles={['murid']}>
@@ -178,17 +207,23 @@ export default function App() {
             />
             <Route
               path="/kuis"
-              element={
-                <ProtectedRoute allowedRoles={['murid']}>
-                  <MuridQuizzesPage />
-                </ProtectedRoute>
-              }
+              element={<Navigate to="/tugas" replace />}
             />
             <Route
               path="/nilai"
               element={
                 <ProtectedRoute allowedRoles={['murid']}>
                   <MuridGradesPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Profile - semua role */}
+            <Route
+              path="/profil"
+              element={
+                <ProtectedRoute>
+                  <ProfileRouteWrapper />
                 </ProtectedRoute>
               }
             />
