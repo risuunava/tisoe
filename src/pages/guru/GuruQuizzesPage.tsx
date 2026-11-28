@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Plus, Trash2, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { Layout } from '@/components/Layout'
@@ -32,6 +32,9 @@ export function GuruQuizzesPage() {
   const [shuffle, setShuffle] = useState(true)
   const [maxAttempts, setMaxAttempts] = useState(1)
   const [selectedClasses, setSelectedClasses] = useState<string[]>([])
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [filterSubjectId, setFilterSubjectId] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const [activeQuizId, setActiveQuizId] = useState<string | null>(null)
   const [panelTab, setPanelTab] = useState<'soal' | 'hasil'>('soal')
@@ -196,6 +199,7 @@ export function GuruQuizzesPage() {
       setSelectedClasses([])
       setActiveQuizId(quiz.id)
       setPanelTab('soal')
+      setIsFormOpen(false)
       qc.invalidateQueries({ queryKey: ['guru_quizzes'] })
     },
   })
@@ -297,20 +301,62 @@ export function GuruQuizzesPage() {
   const studentMap = new Map(students.map((s) => [s.id, s]))
   const questionMap = new Map(questions.map((q) => [q.id, q]))
 
+  const filteredQuizzes = quizzes.filter((q) => {
+    const matchSubject = !filterSubjectId || q.subject_id === filterSubjectId
+    const matchSearch =
+      !searchQuery.trim() ||
+      q.judul.toLowerCase().includes(searchQuery.toLowerCase())
+    return matchSubject && matchSearch
+  })
+
   return (
     <Layout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-base font-bold text-foreground">Kuis &amp; Ujian</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Pilihan ganda dinilai otomatis di server; esai dinilai manual.
-          </p>
+        {/* Header Halaman dengan Tombol Aksi Utama */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 className="text-base font-bold text-foreground">Kuis &amp; Ujian</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Pilihan ganda dinilai otomatis di server; esai dinilai manual.
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={() => setIsFormOpen(!isFormOpen)}
+            className="h-8 rounded-[3px] text-xs font-semibold bg-black text-white hover:bg-gray-800 shrink-0 self-start sm:self-auto"
+          >
+            {isFormOpen ? (
+              <>
+                <X className="h-3.5 w-3.5 mr-1.5" />
+                <span>Tutup Formulir</span>
+              </>
+            ) : (
+              <>
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                <span>Buat Kuis Baru</span>
+              </>
+            )}
+          </Button>
         </div>
 
-        <Card>
-          <CardHeader className="py-3 px-4 border-b border-border">
-            <CardTitle className="text-xs font-semibold">Buat Kuis Baru</CardTitle>
-          </CardHeader>
+        {/* Card Form: Buat Kuis Baru (Hanya Muncul Jika isFormOpen Aktif) */}
+        {isFormOpen && (
+          <Card>
+            <CardHeader className="py-3 px-4 border-b border-border">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xs font-semibold">Buat Kuis Baru</CardTitle>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsFormOpen(false)}
+                  className="h-6 text-xs px-2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3 w-3 mr-1" />
+                  <span>Tutup</span>
+                </Button>
+              </div>
+            </CardHeader>
           <CardContent className="p-4">
             <form onSubmit={createQuiz.mutate} className="space-y-3.5">
               <div className="grid gap-3 sm:grid-cols-2">
@@ -424,19 +470,80 @@ export function GuruQuizzesPage() {
                   {(createQuiz.error as Error).message}
                 </p>
               )}
-              <Button type="submit" size="sm" disabled={createQuiz.isPending} className="h-8 rounded-[3px] text-xs">
-                <Plus className="h-3.5 w-3.5 mr-1" />
-                {createQuiz.isPending ? 'Membuat...' : 'Buat Kuis & Tambah Soal'}
-              </Button>
+              <div className="pt-2 flex items-center gap-2">
+                <Button type="submit" size="sm" disabled={createQuiz.isPending} className="h-8 rounded-[3px] text-xs font-semibold bg-black text-white hover:bg-gray-800">
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  {createQuiz.isPending ? 'Membuat...' : 'Buat Kuis & Tambah Soal'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsFormOpen(false)}
+                  className="h-8 rounded-[3px] text-xs"
+                >
+                  Batal
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
+        )}
 
+        {/* Daftar Kuis Guru */}
         <div className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Daftar Kuis Anda ({quizzes.length})
-          </h2>
-          {quizzes.map((q) => {
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Daftar Kuis Anda ({filteredQuizzes.length})
+            </h2>
+
+            {/* Quick Filter & Search Bar */}
+            {quizzes.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  placeholder="Cari kuis..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-7 w-40 sm:w-48 text-xs rounded-[3px]"
+                />
+                <select
+                  className="h-7 rounded-[3px] border border-input bg-white px-2 text-xs text-foreground focus:outline-none focus:border-black"
+                  value={filterSubjectId}
+                  onChange={(e) => setFilterSubjectId(e.target.value)}
+                >
+                  <option value="">Semua Mapel</option>
+                  {subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nama}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          {quizzes.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-xs text-muted-foreground space-y-3">
+                <p>Belum ada kuis yang dibuat.</p>
+                <Button
+                  type="button"
+                  onClick={() => setIsFormOpen(true)}
+                  className="h-8 rounded-[3px] text-xs font-semibold bg-black text-white hover:bg-gray-800"
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  Buat Kuis Pertama Anda
+                </Button>
+              </CardContent>
+            </Card>
+          ) : filteredQuizzes.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-xs text-muted-foreground">
+                Tidak ada kuis yang sesuai dengan pencarian atau filter Anda.
+              </CardContent>
+            </Card>
+          ) : (
+            filteredQuizzes.map((q) => {
             const isSelected = activeQuizId === q.id
             return (
               <Card key={q.id}>
@@ -691,7 +798,7 @@ export function GuruQuizzesPage() {
                 </CardContent>
               </Card>
             )
-          })}
+          }))}
         </div>
       </div>
     </Layout>
