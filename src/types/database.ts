@@ -44,6 +44,8 @@ export interface Material {
   judul: string
   isi: string | null
   youtube_url: string | null
+  file_url?: string | null
+  file_name?: string | null
   subject_id: string
   teacher_id: string
   status: 'draft' | 'published'
