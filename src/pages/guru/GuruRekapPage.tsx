@@ -174,20 +174,20 @@ export function GuruRekapPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Rekap Nilai</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="text-base font-bold text-foreground">Rekap Nilai</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
               Gabungan nilai tugas dan kuis per kelas/mata pelajaran.
             </p>
           </div>
-          <Button size="sm" onClick={exportCsv}>
-            <Download className="h-4 w-4" /> Ekspor CSV
+          <Button size="sm" onClick={exportCsv} className="h-8 rounded-[3px] text-xs">
+            <Download className="h-3.5 w-3.5 mr-1" /> Ekspor CSV
           </Button>
         </div>
 
-        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardContent className="flex flex-wrap gap-3 p-4">
+        <Card>
+          <CardContent className="flex flex-wrap gap-2.5 p-3">
             <select
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+              className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
             >
@@ -199,7 +199,7 @@ export function GuruRekapPage() {
               ))}
             </select>
             <select
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+              className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
               value={selectedSubjectId}
               onChange={(e) => setSelectedSubjectId(e.target.value)}
             >
@@ -213,33 +213,33 @@ export function GuruRekapPage() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-x-auto rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardContent className="p-4">
+        <Card className="overflow-x-auto">
+          <CardContent className="p-0">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Absen</TableHead>
-                  <TableHead>Nama Murid</TableHead>
+                <TableRow className="border-b border-border bg-muted/40">
+                  <TableHead className="w-16 text-xs font-semibold">Absen</TableHead>
+                  <TableHead className="text-xs font-semibold">Nama Murid</TableHead>
                   {filteredAssignments.map((a) => (
-                    <TableHead key={a.id}>Tugas: {a.judul}</TableHead>
+                    <TableHead key={a.id} className="text-xs font-semibold">Tugas: {a.judul}</TableHead>
                   ))}
                   {filteredQuizzes.map((q) => (
-                    <TableHead key={q.id}>Kuis: {q.judul}</TableHead>
+                    <TableHead key={q.id} className="text-xs font-semibold">Kuis: {q.judul}</TableHead>
                   ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {visibleStudents.map((st) => (
-                  <TableRow key={st.id}>
-                    <TableCell>{st.no_absen ?? '-'}</TableCell>
-                    <TableCell className="font-medium">{st.nama}</TableCell>
+                  <TableRow key={st.id} className="border-b border-border text-xs hover:bg-muted/30">
+                    <TableCell className="py-2.5">{st.no_absen ?? '-'}</TableCell>
+                    <TableCell className="font-semibold text-foreground py-2.5">{st.nama}</TableCell>
                     {filteredAssignments.map((a) => (
-                      <TableCell key={a.id}>
+                      <TableCell key={a.id} className="py-2.5 font-mono text-[11px]">
                         {getSubmissionScore(a.id, st.id)}
                       </TableCell>
                     ))}
                     {filteredQuizzes.map((q) => (
-                      <TableCell key={q.id}>
+                      <TableCell key={q.id} className="py-2.5 font-mono text-[11px]">
                         {getBestQuizScore(q.id, st.id)}
                       </TableCell>
                     ))}

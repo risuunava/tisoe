@@ -42,19 +42,22 @@ export function DriveCallbackPage() {
   }, [params, navigate])
 
   return (
-    <div className="web3-dashboard flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
-      <Card className="w-full max-w-sm rounded-2xl border-0 shadow-primary dark:bg-muted">
+    <div className="flex min-h-screen items-center justify-center bg-[#F3F4F6] px-4 text-slate-900 font-sans antialiased">
+      <Card className="w-full max-w-sm rounded-md border border-gray-200 bg-white shadow-sm">
         <CardContent className="space-y-4 p-5 text-center">
-          <h1 className="font-semibold">Koneksi Google Drive</h1>
+          <h1 className="text-sm font-bold text-black">Koneksi Google Drive</h1>
           <p
-            className={`text-sm ${
-              status === 'error' ? 'text-destructive' : 'text-muted-foreground'
+            className={`text-xs ${
+              status === 'error' ? 'text-red-600' : 'text-gray-500'
             }`}
           >
             {message}
           </p>
           {status !== 'loading' && (
-            <Button onClick={() => navigate('/guru', { replace: true })}>
+            <Button
+              className="h-8 rounded-[3px] bg-black text-xs font-semibold text-white hover:bg-gray-800"
+              onClick={() => navigate('/guru', { replace: true })}
+            >
               Kembali ke Beranda Guru
             </Button>
           )}

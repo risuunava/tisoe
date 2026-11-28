@@ -90,17 +90,17 @@ export function PlottingPage() {
     <Layout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Plotting Guru</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-base font-bold text-foreground">Plotting Guru</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Hubungkan guru dengan kelas dan mata pelajaran yang diampu.
           </p>
         </div>
 
-        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardContent className="p-5">
+        <Card>
+          <CardContent className="p-4">
             <form onSubmit={addPlotting.mutate} className="grid gap-3 sm:grid-cols-4">
               <select
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
                 value={teacherId}
                 onChange={(e) => setTeacherId(e.target.value)}
                 required
@@ -114,7 +114,7 @@ export function PlottingPage() {
               </select>
 
               <select
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
                 value={classId}
                 onChange={(e) => setClassId(e.target.value)}
                 required
@@ -128,7 +128,7 @@ export function PlottingPage() {
               </select>
 
               <select
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
                 required
@@ -141,41 +141,50 @@ export function PlottingPage() {
                 ))}
               </select>
 
-              <Button type="submit" disabled={addPlotting.isPending}>
-                <Plus className="h-4 w-4" /> Tambah Plotting
+              <Button type="submit" size="sm" disabled={addPlotting.isPending} className="h-8 rounded-[3px]">
+                <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Plotting
               </Button>
             </form>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardContent className="p-5">
+        <Card>
+          <CardContent className="p-0">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Guru</TableHead>
-                  <TableHead>Kelas</TableHead>
-                  <TableHead>Mata Pelajaran</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                <TableRow className="border-b border-border hover:bg-transparent">
+                  <TableHead className="text-xs">Guru</TableHead>
+                  <TableHead className="text-xs">Kelas</TableHead>
+                  <TableHead className="text-xs">Mata Pelajaran</TableHead>
+                  <TableHead className="text-right text-xs">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {plottings.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell>{teacherMap.get(p.teacher_id) ?? '-'}</TableCell>
-                    <TableCell>{classMap.get(p.class_id) ?? '-'}</TableCell>
-                    <TableCell>{subjectMap.get(p.subject_id) ?? '-'}</TableCell>
-                    <TableCell className="text-right">
-                      <button
-                        type="button"
-                        onClick={() => deletePlotting.mutate(p.id)}
-                        className="text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                {plottings.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="p-8 text-center text-xs text-muted-foreground">
+                      Belum ada plotting guru dan kelas.
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  plottings.map((p) => (
+                    <TableRow key={p.id} className="border-b border-border hover:bg-muted/30">
+                      <TableCell className="text-xs font-semibold">{teacherMap.get(p.teacher_id) ?? '-'}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{classMap.get(p.class_id) ?? '-'}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{subjectMap.get(p.subject_id) ?? '-'}</TableCell>
+                      <TableCell className="text-right text-xs">
+                        <button
+                          type="button"
+                          onClick={() => deletePlotting.mutate(p.id)}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                          title="Hapus plotting"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 inline" />
+                        </button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>

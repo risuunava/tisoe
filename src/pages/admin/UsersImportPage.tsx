@@ -164,24 +164,24 @@ export function UsersImportPage() {
     <Layout>
       <div className="space-y-6">
         <div className="no-print">
-          <h1 className="text-2xl font-bold tracking-tight">Pengguna &amp; Impor CSV</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-base font-bold text-foreground">Pengguna &amp; Impor CSV</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Format kolom CSV: <code>role, identifier, nama, no_absen, kelas</code>
           </p>
         </div>
 
-        <Card className="no-print rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardContent className="space-y-4 p-5">
+        <Card className="no-print">
+          <CardContent className="space-y-4 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-semibold">Impor Massal Akun</h2>
-                <p className="text-xs text-muted-foreground">
+                <h2 className="text-xs font-semibold text-foreground">Impor Massal Akun</h2>
+                <p className="text-[11px] text-muted-foreground">
                   Password awal dibuat acak dan wajib diganti saat login pertama.
                 </p>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90">
-                <Upload className="h-4 w-4" />
-                Pilih File CSV
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800 transition-colors">
+                <Upload className="h-3.5 w-3.5" />
+                <span>Pilih File CSV</span>
                 <input
                   type="file"
                   accept=".csv"
@@ -193,31 +193,31 @@ export function UsersImportPage() {
 
             {preview.length > 0 && (
               <div className="space-y-3">
-                <div className="max-h-60 overflow-auto rounded-xl border border-border">
+                <div className="max-h-60 overflow-auto rounded-[3px] border border-border">
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead>Peran</TableHead>
-                        <TableHead>NISN / Username</TableHead>
-                        <TableHead>Nama</TableHead>
-                        <TableHead>Absen</TableHead>
-                        <TableHead>Kelas</TableHead>
-                        <TableHead>Status</TableHead>
+                      <TableRow className="border-b border-border hover:bg-transparent">
+                        <TableHead className="text-xs">Peran</TableHead>
+                        <TableHead className="text-xs">NISN / Username</TableHead>
+                        <TableHead className="text-xs">Nama</TableHead>
+                        <TableHead className="text-xs">Absen</TableHead>
+                        <TableHead className="text-xs">Kelas</TableHead>
+                        <TableHead className="text-xs">Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {preview.map((r, i) => (
-                        <TableRow key={i}>
-                          <TableCell className="uppercase">{r.role}</TableCell>
-                          <TableCell>{r.identifier}</TableCell>
-                          <TableCell>{r.nama}</TableCell>
-                          <TableCell>{r.no_absen ?? '-'}</TableCell>
-                          <TableCell>{r.class_name || '-'}</TableCell>
-                          <TableCell>
+                        <TableRow key={i} className="border-b border-border hover:bg-muted/30">
+                          <TableCell className="text-xs uppercase">{r.role}</TableCell>
+                          <TableCell className="text-xs font-mono">{r.identifier}</TableCell>
+                          <TableCell className="text-xs font-semibold">{r.nama}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{r.no_absen ?? '-'}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{r.class_name || '-'}</TableCell>
+                          <TableCell className="text-xs">
                             {r.valid ? (
-                              <Badge variant="secondary">Valid</Badge>
+                              <Badge variant="secondary" className="rounded-[2px] font-normal text-[10px] py-0 px-1.5">Valid</Badge>
                             ) : (
-                              <span className="text-xs text-destructive">{r.error}</span>
+                              <span className="text-[11px] text-destructive">{r.error}</span>
                             )}
                           </TableCell>
                         </TableRow>
@@ -226,6 +226,8 @@ export function UsersImportPage() {
                   </Table>
                 </div>
                 <Button
+                  size="sm"
+                  className="rounded-[3px]"
                   onClick={() => runImport.mutate()}
                   disabled={runImport.isPending || preview.every((r) => !r.valid)}
                 >
@@ -237,7 +239,7 @@ export function UsersImportPage() {
             )}
 
             {importErrors.length > 0 && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+              <div className="rounded-[3px] border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
                 <p className="font-semibold">Sebagian baris gagal diimpor:</p>
                 <ul className="mt-1 list-disc pl-4">
                   {importErrors.map((err, i) => (
@@ -252,37 +254,37 @@ export function UsersImportPage() {
         </Card>
 
         {credentials.length > 0 && (
-          <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-            <CardHeader className="no-print flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
-              <CardTitle className="text-base">
+          <Card>
+            <CardHeader className="no-print flex flex-row flex-wrap items-center justify-between gap-2 py-3 px-4 border-b border-border">
+              <CardTitle className="text-xs">
                 Daftar Kredensial ({credentials.length} akun)
               </CardTitle>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={downloadCredentialsCsv}>
-                  <Download className="h-4 w-4" /> Unduh CSV
+                <Button variant="outline" size="sm" onClick={downloadCredentialsCsv} className="rounded-[2px]">
+                  <Download className="h-3.5 w-3.5 mr-1" /> Unduh CSV
                 </Button>
-                <Button size="sm" onClick={() => window.print()}>
-                  <Printer className="h-4 w-4" /> Cetak
+                <Button size="sm" onClick={() => window.print()} className="rounded-[2px]">
+                  <Printer className="h-3.5 w-3.5 mr-1" /> Cetak
                 </Button>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Peran</TableHead>
-                    <TableHead>NISN / Username</TableHead>
-                    <TableHead>Nama</TableHead>
-                    <TableHead>Password Awal</TableHead>
+                  <TableRow className="border-b border-border hover:bg-transparent">
+                    <TableHead className="text-xs">Peran</TableHead>
+                    <TableHead className="text-xs">NISN / Username</TableHead>
+                    <TableHead className="text-xs">Nama</TableHead>
+                    <TableHead className="text-xs">Password Awal</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {credentials.map((c, i) => (
-                    <TableRow key={i}>
-                      <TableCell className="uppercase">{c.role}</TableCell>
-                      <TableCell className="font-mono">{c.identifier}</TableCell>
-                      <TableCell>{c.nama}</TableCell>
-                      <TableCell className="font-mono font-semibold">{c.password}</TableCell>
+                    <TableRow key={i} className="border-b border-border hover:bg-muted/30">
+                      <TableCell className="text-xs uppercase">{c.role}</TableCell>
+                      <TableCell className="text-xs font-mono">{c.identifier}</TableCell>
+                      <TableCell className="text-xs font-semibold">{c.nama}</TableCell>
+                      <TableCell className="text-xs font-mono font-semibold">{c.password}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -291,31 +293,31 @@ export function UsersImportPage() {
           </Card>
         )}
 
-        <Card className="no-print rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Daftar Akun ({users.length})</CardTitle>
+        <Card className="no-print">
+          <CardHeader className="py-3 px-4 border-b border-border">
+            <CardTitle className="text-xs">Daftar Akun Terdaftar ({users.length})</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 p-4">
             {resetNotice && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <div className="rounded-[3px] border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
                 {resetNotice}
               </div>
             )}
-            <div className="max-h-96 overflow-auto">
+            <div className="max-h-96 overflow-auto rounded-[3px] border border-border">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Peran</TableHead>
-                    <TableHead>NISN / Username</TableHead>
-                    <TableHead>Nama</TableHead>
-                    <TableHead className="text-right">Aksi</TableHead>
+                  <TableRow className="border-b border-border hover:bg-transparent">
+                    <TableHead className="text-xs">Peran</TableHead>
+                    <TableHead className="text-xs">NISN / Username</TableHead>
+                    <TableHead className="text-xs">Nama</TableHead>
+                    <TableHead className="text-right text-xs">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.map((u) => (
-                    <TableRow key={u.id}>
-                      <TableCell>
-                        <Badge variant="secondary" className="uppercase">
+                    <TableRow key={u.id} className="border-b border-border hover:bg-muted/30">
+                      <TableCell className="text-xs">
+                        <Badge variant="secondary" className="rounded-[2px] font-normal uppercase text-[10px] py-0 px-1.5">
                           {u.role}
                         </Badge>
                       </TableCell>

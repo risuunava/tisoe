@@ -127,81 +127,82 @@ export function MasterDataPage() {
     <Layout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Master Data Sekolah</h1>
-          <p className="text-sm text-muted-foreground">
-            Kelola tahun ajaran, kelas/rombel, dan mata pelajaran.
+          <h1 className="text-base font-bold text-foreground">Master Data Sekolah</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Kelola tahun ajaran, kelas/rombel, dan mata pelajaran sekolah.
           </p>
         </div>
 
-        <section className="grid gap-3 sm:grid-cols-3">
+        <section className="grid gap-4 sm:grid-cols-3">
           <StatCard
             label="Tahun Ajaran Aktif"
             value={activeYear ? activeYear.nama : '-'}
             detail={activeYear ? `Semester ${activeYear.semester}` : 'Belum diset'}
             icon={Calendar}
-            tone="bg-lime-300"
+            variant="blue"
           />
           <StatCard
             label="Total Kelas"
             value={classes.length}
             detail="Rombongan belajar"
             icon={GraduationCap}
-            tone="bg-sky-300"
+            variant="amber"
           />
           <StatCard
             label="Mata Pelajaran"
             value={subjects.length}
             detail="Mapel terdaftar"
             icon={BookOpen}
-            tone="bg-amber-300"
+            variant="green"
           />
         </section>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Tahun Ajaran</CardTitle>
+          <Card>
+            <CardHeader className="py-3 px-4 border-b border-border">
+              <CardTitle className="text-xs">Tahun Ajaran</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-4 space-y-4">
               <form onSubmit={addYear.mutate} className="space-y-2">
                 <Input
                   placeholder="Contoh: 2026/2027"
                   value={yearName}
                   onChange={(e) => setYearName(e.target.value)}
+                  className="h-8 rounded-[3px] text-xs"
                   required
                 />
                 <div className="flex gap-2">
                   <select
-                    className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm"
+                    className="h-8 flex-1 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
                     value={semester}
                     onChange={(e) => setSemester(Number(e.target.value) as 1 | 2)}
                   >
                     <option value={1}>Semester 1 (Ganjil)</option>
                     <option value={2}>Semester 2 (Genap)</option>
                   </select>
-                  <Button type="submit" size="sm" disabled={addYear.isPending}>
-                    <Plus className="h-4 w-4" />
+                  <Button type="submit" size="sm" disabled={addYear.isPending} className="h-8 rounded-[3px]">
+                    <Plus className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </form>
-              <ul className="space-y-2 text-sm">
+              <ul className="space-y-1.5 text-xs">
                 {years.map((y) => (
                   <li
                     key={y.id}
-                    className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2"
+                    className="flex items-center justify-between rounded-[3px] border border-border bg-white px-3 py-2"
                   >
-                    <span>
+                    <span className="font-medium text-foreground">
                       {y.nama} · Smt {y.semester}
                     </span>
                     {y.aktif ? (
-                      <Badge variant="secondary" className="gap-1 text-xs">
+                      <Badge variant="outline" className="gap-1 text-[10px] py-0 px-1.5 rounded-[2px] font-normal text-emerald-700 bg-emerald-50 border-emerald-200">
                         <CheckCircle2 className="h-3 w-3 text-emerald-500" /> Aktif
                       </Badge>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setActiveYear.mutate(y.id)}
-                        className="text-xs text-muted-foreground hover:text-foreground"
+                        className="text-[11px] text-muted-foreground hover:text-foreground"
                       >
                         Aktifkan
                       </button>
@@ -212,14 +213,14 @@ export function MasterDataPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Kelas / Rombel</CardTitle>
+          <Card>
+            <CardHeader className="py-3 px-4 border-b border-border">
+              <CardTitle className="text-xs">Kelas / Rombel</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-4 space-y-4">
               <form onSubmit={addClass.mutate} className="space-y-2">
                 <select
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  className="h-8 w-full rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
                   value={selectedYearId || years.find((y) => y.aktif)?.id || ''}
                   onChange={(e) => setSelectedYearId(e.target.value)}
                 >
@@ -237,27 +238,28 @@ export function MasterDataPage() {
                     placeholder="Contoh: VII-A"
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
-                  <Button type="submit" size="sm" disabled={addClass.isPending}>
-                    <Plus className="h-4 w-4" />
+                  <Button type="submit" size="sm" disabled={addClass.isPending} className="h-8 rounded-[3px]">
+                    <Plus className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </form>
-              <ul className="max-h-64 space-y-1.5 overflow-y-auto text-sm">
+              <ul className="max-h-64 space-y-1.5 overflow-y-auto text-xs">
                 {classes.map((c) => (
                   <li
                     key={c.id}
-                    className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2"
+                    className="flex items-center justify-between rounded-[3px] border border-border bg-white px-3 py-2"
                   >
-                    <span>{c.nama}</span>
+                    <span className="font-medium text-foreground">{c.nama}</span>
                     <button
                       type="button"
                       onClick={() => deleteClass.mutate(c.id)}
-                      className="text-muted-foreground hover:text-destructive"
+                      className="text-muted-foreground hover:text-destructive transition-colors"
                       title="Hapus kelas"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </li>
                 ))}
@@ -265,36 +267,37 @@ export function MasterDataPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Mata Pelajaran</CardTitle>
+          <Card>
+            <CardHeader className="py-3 px-4 border-b border-border">
+              <CardTitle className="text-xs">Mata Pelajaran</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-4 space-y-4">
               <form onSubmit={addSubject.mutate} className="flex gap-2">
                 <Input
                   placeholder="Contoh: Matematika"
                   value={subjectName}
                   onChange={(e) => setSubjectName(e.target.value)}
+                  className="h-8 rounded-[3px] text-xs"
                   required
                 />
-                <Button type="submit" size="sm" disabled={addSubject.isPending}>
-                  <Plus className="h-4 w-4" />
+                <Button type="submit" size="sm" disabled={addSubject.isPending} className="h-8 rounded-[3px]">
+                  <Plus className="h-3.5 w-3.5" />
                 </Button>
               </form>
-              <ul className="max-h-64 space-y-1.5 overflow-y-auto text-sm">
+              <ul className="max-h-64 space-y-1.5 overflow-y-auto text-xs">
                 {subjects.map((s) => (
                   <li
                     key={s.id}
-                    className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2"
+                    className="flex items-center justify-between rounded-[3px] border border-border bg-white px-3 py-2"
                   >
-                    <span>{s.nama}</span>
+                    <span className="font-medium text-foreground">{s.nama}</span>
                     <button
                       type="button"
                       onClick={() => deleteSubject.mutate(s.id)}
-                      className="text-muted-foreground hover:text-destructive"
+                      className="text-muted-foreground hover:text-destructive transition-colors"
                       title="Hapus mapel"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </li>
                 ))}

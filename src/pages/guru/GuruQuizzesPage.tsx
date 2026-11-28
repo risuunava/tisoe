@@ -301,32 +301,33 @@ export function GuruQuizzesPage() {
     <Layout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Kuis &amp; Ujian</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-base font-bold text-foreground">Kuis &amp; Ujian</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Pilihan ganda dinilai otomatis di server; esai dinilai manual.
           </p>
         </div>
 
-        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Buat Kuis Baru</CardTitle>
+        <Card>
+          <CardHeader className="py-3 px-4 border-b border-border">
+            <CardTitle className="text-xs font-semibold">Buat Kuis Baru</CardTitle>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={createQuiz.mutate} className="space-y-4">
+          <CardContent className="p-4">
+            <form onSubmit={createQuiz.mutate} className="space-y-3.5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Judul Kuis</label>
+                  <label className="block text-xs font-medium text-foreground">Judul Kuis</label>
                   <Input
                     placeholder="Contoh: Kuis Bab 1"
                     value={judul}
                     onChange={(e) => setJudul(e.target.value)}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Mata Pelajaran</label>
+                  <label className="block text-xs font-medium text-foreground">Mata Pelajaran</label>
                   <select
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    className="h-8 w-full rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
                     required
@@ -343,58 +344,63 @@ export function GuruQuizzesPage() {
 
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Durasi (menit)</label>
+                  <label className="block text-xs font-medium text-foreground">Durasi (menit)</label>
                   <Input
                     type="number"
                     min={1}
                     value={durationMin}
                     onChange={(e) => setDurationMin(Number(e.target.value))}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Maks. Percobaan</label>
+                  <label className="block text-xs font-medium text-foreground">Maks. Percobaan</label>
                   <Input
                     type="number"
                     min={1}
                     max={10}
                     value={maxAttempts}
                     onChange={(e) => setMaxAttempts(Number(e.target.value))}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Waktu Buka</label>
+                  <label className="block text-xs font-medium text-foreground">Waktu Buka</label>
                   <Input
                     type="datetime-local"
                     value={openAt}
                     onChange={(e) => setOpenAt(e.target.value)}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Waktu Tutup</label>
+                  <label className="block text-xs font-medium text-foreground">Waktu Tutup</label>
                   <Input
                     type="datetime-local"
                     value={closeAt}
                     onChange={(e) => setCloseAt(e.target.value)}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 text-sm">
+              <label className="inline-flex items-center gap-2 text-xs text-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={shuffle}
                   onChange={(e) => setShuffle(e.target.checked)}
+                  className="rounded-[2px]"
                 />
                 Acak urutan soal &amp; opsi
               </label>
 
               <div className="space-y-1.5">
-                <span className="block text-sm font-medium">Kelas Tujuan:</span>
-                <div className="flex flex-wrap gap-2">
+                <span className="block text-xs font-medium text-foreground">Kelas Tujuan:</span>
+                <div className="flex flex-wrap gap-1.5">
                   {availableClasses.map((c) => {
                     const checked = selectedClasses.includes(c.id)
                     return (
@@ -404,6 +410,7 @@ export function GuruQuizzesPage() {
                         size="sm"
                         variant={checked ? 'default' : 'outline'}
                         onClick={() => toggleClass(c.id)}
+                        className="h-7 rounded-[2px] text-xs px-2.5"
                       >
                         {c.nama}
                       </Button>
@@ -417,8 +424,8 @@ export function GuruQuizzesPage() {
                   {(createQuiz.error as Error).message}
                 </p>
               )}
-              <Button type="submit" disabled={createQuiz.isPending}>
-                <Plus className="h-4 w-4" />
+              <Button type="submit" size="sm" disabled={createQuiz.isPending} className="h-8 rounded-[3px] text-xs">
+                <Plus className="h-3.5 w-3.5 mr-1" />
                 {createQuiz.isPending ? 'Membuat...' : 'Buat Kuis & Tambah Soal'}
               </Button>
             </form>
@@ -426,19 +433,21 @@ export function GuruQuizzesPage() {
         </Card>
 
         <div className="space-y-3">
-          <h2 className="font-semibold">Daftar Kuis Anda ({quizzes.length})</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Daftar Kuis Anda ({quizzes.length})
+          </h2>
           {quizzes.map((q) => {
             const isSelected = activeQuizId === q.id
             return (
-              <Card key={q.id} className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-                <CardContent className="space-y-4 p-5">
+              <Card key={q.id}>
+                <CardContent className="space-y-3 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <Badge variant="secondary">
+                      <Badge variant="secondary" className="rounded-[2px] font-normal text-[10px] py-0 px-1.5">
                         {subjectMap.get(q.subject_id) ?? 'Mapel'}
                       </Badge>
-                      <h3 className="mt-1 font-semibold">{q.judul}</h3>
-                      <p className="text-xs text-muted-foreground">
+                      <h3 className="mt-1 text-xs sm:text-sm font-bold text-foreground">{q.judul}</h3>
+                      <p className="text-[11px] text-muted-foreground">
                         {q.duration_min} menit · Buka:{' '}
                         {new Date(q.open_at).toLocaleString('id-ID')} s/d{' '}
                         {new Date(q.close_at).toLocaleString('id-ID')}
@@ -452,6 +461,7 @@ export function GuruQuizzesPage() {
                           setActiveQuizId(q.id)
                           setPanelTab('soal')
                         }}
+                        className="h-7 rounded-[3px] text-xs"
                       >
                         Kelola Soal
                       </Button>
@@ -463,6 +473,7 @@ export function GuruQuizzesPage() {
                           setPanelTab('hasil')
                           setActiveAttemptId(null)
                         }}
+                        className="h-7 rounded-[3px] text-xs"
                       >
                         Hasil &amp; Esai
                       </Button>
@@ -470,14 +481,14 @@ export function GuruQuizzesPage() {
                   </div>
 
                   {isSelected && panelTab === 'soal' && (
-                    <div className="space-y-4 border-t border-border pt-4">
+                    <div className="space-y-3 border-t border-border pt-3">
                       <form
                         onSubmit={addQuestion.mutate}
-                        className="space-y-3 rounded-xl border border-border bg-background/60 p-3.5"
+                        className="space-y-2.5 rounded-[3px] border border-border bg-muted/30 p-3"
                       >
-                        <div className="flex flex-wrap gap-3">
+                        <div className="flex flex-wrap gap-2">
                           <select
-                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                            className="h-8 rounded-[3px] border border-input bg-white px-2 text-xs text-foreground focus:outline-none"
                             value={qType}
                             onChange={(e) => setQType(e.target.value as 'pg' | 'esai')}
                           >
@@ -487,7 +498,7 @@ export function GuruQuizzesPage() {
                           <Input
                             type="number"
                             min={1}
-                            className="w-28"
+                            className="h-8 w-24 rounded-[3px] text-xs"
                             value={qPoints}
                             onChange={(e) => setQPoints(Number(e.target.value))}
                             placeholder="Poin"
@@ -499,21 +510,22 @@ export function GuruQuizzesPage() {
                           placeholder="Tulis pertanyaan..."
                           value={qText}
                           onChange={(e) => setQText(e.target.value)}
+                          className="rounded-[3px] text-xs"
                           required
                         />
 
                         {qType === 'pg' && (
                           <div className="grid gap-2 sm:grid-cols-2">
-                            <Input placeholder="Opsi A" value={optA} onChange={(e) => setOptA(e.target.value)} required />
-                            <Input placeholder="Opsi B" value={optB} onChange={(e) => setOptB(e.target.value)} required />
-                            <Input placeholder="Opsi C" value={optC} onChange={(e) => setOptC(e.target.value)} required />
-                            <Input placeholder="Opsi D" value={optD} onChange={(e) => setOptD(e.target.value)} required />
-                            <div className="sm:col-span-2">
-                              <label className="mr-2 text-xs font-medium">
+                            <Input placeholder="Opsi A" value={optA} onChange={(e) => setOptA(e.target.value)} className="h-7 rounded-[3px] text-xs" required />
+                            <Input placeholder="Opsi B" value={optB} onChange={(e) => setOptB(e.target.value)} className="h-7 rounded-[3px] text-xs" required />
+                            <Input placeholder="Opsi C" value={optC} onChange={(e) => setOptC(e.target.value)} className="h-7 rounded-[3px] text-xs" required />
+                            <Input placeholder="Opsi D" value={optD} onChange={(e) => setOptD(e.target.value)} className="h-7 rounded-[3px] text-xs" required />
+                            <div className="sm:col-span-2 flex items-center gap-2">
+                              <label className="text-xs font-medium text-foreground">
                                 Kunci Jawaban:
                               </label>
                               <select
-                                className="h-8 rounded-md border border-input bg-background px-3 text-sm"
+                                className="h-7 rounded-[3px] border border-input bg-white px-2 text-xs text-foreground focus:outline-none"
                                 value={correctKey}
                                 onChange={(e) => setCorrectKey(e.target.value)}
                               >
@@ -526,24 +538,24 @@ export function GuruQuizzesPage() {
                           </div>
                         )}
 
-                        <Button type="submit" size="sm" disabled={addQuestion.isPending}>
-                          <Plus className="h-4 w-4" /> Tambah Soal
+                        <Button type="submit" size="sm" disabled={addQuestion.isPending} className="h-7 rounded-[3px] text-xs">
+                          <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Soal
                         </Button>
                       </form>
 
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         {questions.map((item, idx) => (
                           <div
                             key={item.id}
-                            className="flex items-start justify-between gap-2 rounded-xl border border-border bg-background/60 p-3 text-sm"
+                            className="flex items-start justify-between gap-2 rounded-[3px] border border-border bg-white p-2.5 text-xs"
                           >
                             <div>
-                              <p className="font-medium">
+                              <p className="font-semibold text-foreground">
                                 {idx + 1}. [{item.tipe.toUpperCase()} · {item.poin} poin]{' '}
                                 {item.teks}
                               </p>
                               {item.opsi && (
-                                <ul className="mt-1 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+                                <ul className="mt-1 grid gap-1 text-[11px] text-muted-foreground sm:grid-cols-2">
                                   {item.opsi.map((o) => (
                                     <li key={o.key}>
                                       {o.key}. {o.label}
@@ -556,8 +568,9 @@ export function GuruQuizzesPage() {
                               type="button"
                               onClick={() => deleteQuestion.mutate(item.id)}
                               className="text-muted-foreground hover:text-destructive"
+                              title="Hapus soal"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         ))}
@@ -566,7 +579,7 @@ export function GuruQuizzesPage() {
                   )}
 
                   {isSelected && panelTab === 'hasil' && (
-                    <div className="space-y-3 border-t border-border pt-4">
+                    <div className="space-y-3 border-t border-border pt-3">
                       {attempts.length === 0 ? (
                         <p className="text-xs text-muted-foreground">
                           Belum ada murid yang mengerjakan kuis ini.
@@ -578,22 +591,22 @@ export function GuruQuizzesPage() {
                           return (
                             <div
                               key={att.id}
-                              className="space-y-2 rounded-xl border border-border bg-background/60 p-3.5 text-sm"
+                              className="space-y-2 rounded-[3px] border border-border bg-white p-3 text-xs"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                  <p className="font-medium">
+                                  <p className="font-semibold text-foreground">
                                     {st?.no_absen ? `${st.no_absen}. ` : ''}
                                     {st?.nama ?? att.student_id}
                                   </p>
-                                  <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                                    <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                                      <CheckCircle2 className="h-3.5 w-3.5" /> Skor:{' '}
+                                  <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-muted-foreground">
+                                    <span className="inline-flex items-center gap-1 font-medium text-emerald-600">
+                                      <CheckCircle2 className="h-3 w-3" /> Skor:{' '}
                                       {att.score ?? 0}
                                     </span>
                                     {att.violation_count > 0 && (
-                                      <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
-                                        <AlertTriangle className="h-3.5 w-3.5" /> Keluar
+                                      <span className="inline-flex items-center gap-1 text-amber-600">
+                                        <AlertTriangle className="h-3 w-3" /> Keluar
                                         layar: {att.violation_count}×
                                       </span>
                                     )}
@@ -605,6 +618,7 @@ export function GuruQuizzesPage() {
                                   onClick={() =>
                                     setActiveAttemptId(isAttOpen ? null : att.id)
                                   }
+                                  className="h-7 rounded-[3px] text-xs"
                                 >
                                   {isAttOpen ? 'Tutup Detail' : 'Nilai Esai / Detail'}
                                 </Button>
@@ -617,13 +631,13 @@ export function GuruQuizzesPage() {
                                     return (
                                       <div
                                         key={ans.question_id}
-                                        className="rounded-lg border border-border bg-card p-2.5 text-xs"
+                                        className="rounded-[3px] border border-border bg-muted/30 p-2 text-xs"
                                       >
-                                        <p className="font-medium">
+                                        <p className="font-medium text-foreground">
                                           {qItem?.teks} ({qItem?.tipe.toUpperCase()} · maks{' '}
                                           {qItem?.poin} poin)
                                         </p>
-                                        <p className="mt-1 text-muted-foreground">
+                                        <p className="mt-0.5 text-muted-foreground">
                                           Jawaban:{' '}
                                           <strong className="text-foreground">
                                             {ans.jawaban || '-'}
@@ -636,7 +650,7 @@ export function GuruQuizzesPage() {
                                               type="number"
                                               min={0}
                                               max={qItem.poin}
-                                              className="h-7 w-20"
+                                              className="h-7 w-16 rounded-[3px] text-xs"
                                               value={
                                                 essayScores[ans.question_id] ??
                                                 ans.skor ??
@@ -651,7 +665,7 @@ export function GuruQuizzesPage() {
                                             />
                                           </div>
                                         ) : (
-                                          <p className="mt-1 text-muted-foreground">
+                                          <p className="mt-0.5 text-muted-foreground">
                                             Skor PG: {ans.skor ?? 0}
                                           </p>
                                         )}
@@ -662,6 +676,7 @@ export function GuruQuizzesPage() {
                                     size="sm"
                                     onClick={() => saveEssayGrades.mutate(att.id)}
                                     disabled={saveEssayGrades.isPending}
+                                    className="h-7 rounded-[3px] text-xs"
                                   >
                                     Simpan Nilai Esai &amp; Hitung Ulang
                                   </Button>

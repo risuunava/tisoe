@@ -107,62 +107,61 @@ export function GuruDashboardPage() {
     <Layout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-base font-bold text-foreground">
             Selamat Datang, {profile?.nama}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Ringkasan kelas, materi, tugas, dan kuis yang Anda kelola.
           </p>
         </div>
 
-        {/* Stat Grid gaya web3-dashboard */}
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {/* Stat Grid */}
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Kelas & Mapel"
             value={teachings.length}
             detail="Plotting mengajar aktif"
             icon={GraduationCap}
-            tone="bg-lime-300"
+            variant="blue"
           />
           <StatCard
             label="Total Materi"
             value={materialCount}
             detail="Materi dipublikasikan"
             icon={BookOpen}
-            tone="bg-sky-300"
+            variant="earth"
           />
           <StatCard
             label="Total Tugas"
             value={assignmentCount}
             detail="Tersinkron ke Drive"
             icon={FileCheck2}
-            tone="bg-amber-300"
+            variant="amber"
           />
           <StatCard
             label="Total Kuis"
             value={quizCount}
             detail="PG & Esai aktif"
             icon={ClipboardList}
-            tone="bg-purple-300"
+            variant="purple"
           />
         </section>
 
         {/* Status Koneksi Google Drive */}
-        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
+        <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-            <div className="flex items-start gap-3.5">
-              <div className="flex size-10 items-center justify-center rounded-full bg-lime-300 shadow-[inset_0_1px_8px_1px_rgba(255,255,255,0.6),inset_0_-1px_8px_2px_rgba(0,0,0,0.3)]">
-                <Cloud className="size-5 text-black" />
+            <div className="flex items-start gap-3">
+              <div className="flex size-9 items-center justify-center rounded-[2px] border border-border bg-muted/60 text-foreground">
+                <Cloud className="size-4" />
               </div>
               <div>
-                <h2 className="font-semibold">Koneksi Google Drive</h2>
+                <h2 className="text-sm font-semibold text-foreground">Koneksi Google Drive</h2>
                 {driveStatus === 'connected' ? (
-                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Terhubung — file tugas
-                    murid otomatis masuk ke Drive Anda.
+                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-emerald-600">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Terhubung, file tugas murid otomatis masuk ke Drive Anda.
                   </p>
                 ) : (
-                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-amber-600">
                     <AlertTriangle className="h-3.5 w-3.5" />
                     {driveStatus === 'expired'
                       ? 'Token Drive kedaluwarsa. Silakan hubungkan ulang.'
@@ -177,8 +176,9 @@ export function GuruDashboardPage() {
                 <Button
                   variant={driveStatus === 'connected' ? 'outline' : 'default'}
                   size="sm"
+                  className="rounded-[2px]"
                 >
-                  <Link2 className="h-4 w-4" />
+                  <Link2 className="h-3.5 w-3.5 mr-1" />
                   {driveStatus === 'connected'
                     ? 'Hubungkan Ulang'
                     : 'Hubungkan Google Drive'}
@@ -193,64 +193,64 @@ export function GuruDashboardPage() {
         </Card>
 
         {/* Pintasan Cepat */}
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           <Link to="/guru/materi">
-            <Card className="h-full rounded-2xl border-0 shadow-primary transition-transform hover:-translate-y-0.5 dark:bg-muted">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <BookOpen className="size-4 text-sidebar-primary" />
+            <Card className="h-full hover:border-black transition-colors group">
+              <CardHeader className="p-4 border-b-0 pb-1">
+                <CardTitle className="flex items-center gap-2 text-xs font-semibold">
+                  <BookOpen className="size-3.5 text-foreground" />
                   Kelola Materi
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-xs text-muted-foreground">
-                Posting materi teks atau tautan YouTube ke banyak kelas sekaligus.
+              <CardContent className="p-4 pt-1 text-xs text-muted-foreground">
+                Posting materi teks atau tautan YouTube ke kelas yang diampu.
               </CardContent>
             </Card>
           </Link>
           <Link to="/guru/tugas">
-            <Card className="h-full rounded-2xl border-0 shadow-primary transition-transform hover:-translate-y-0.5 dark:bg-muted">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <FileCheck2 className="size-4 text-sidebar-primary" />
-                  Tugas &amp; Penilaian
+            <Card className="h-full hover:border-black transition-colors group">
+              <CardHeader className="p-4 border-b-0 pb-1">
+                <CardTitle className="flex items-center gap-2 text-xs font-semibold">
+                  <FileCheck2 className="size-3.5 text-foreground" />
+                  Kelola &amp; Nilai Tugas
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-xs text-muted-foreground">
-                Buat tugas, pantau pengumpulan Drive, dan beri nilai + catatan.
+              <CardContent className="p-4 pt-1 text-xs text-muted-foreground">
+                Buat tugas, tentukan tenggat waktu, dan beri nilai pengumpulan siswa.
               </CardContent>
             </Card>
           </Link>
           <Link to="/guru/kuis">
-            <Card className="h-full rounded-2xl border-0 shadow-primary transition-transform hover:-translate-y-0.5 dark:bg-muted">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <ClipboardList className="size-4 text-sidebar-primary" />
-                  Kuis &amp; Ujian
+            <Card className="h-full hover:border-black transition-colors group">
+              <CardHeader className="p-4 border-b-0 pb-1">
+                <CardTitle className="flex items-center gap-2 text-xs font-semibold">
+                  <ClipboardList className="size-3.5 text-foreground" />
+                  Kelola Kuis
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-xs text-muted-foreground">
-                Buat kuis PG auto-grading &amp; esai dengan timer server.
+              <CardContent className="p-4 pt-1 text-xs text-muted-foreground">
+                Susun soal PG &amp; esai, pantau hasil ujian, dan nilai jawaban esai.
               </CardContent>
             </Card>
           </Link>
         </div>
 
         {/* Kelas & Mapel yang Diampu */}
-        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">
+        <Card>
+          <CardHeader className="py-3 px-5 border-b border-border">
+            <CardTitle>
               Kelas &amp; Mapel yang Anda Ampu ({teachings.length})
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-5">
             {teachings.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Belum ada plotting mengajar. Hubungi admin sekolah.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {teachings.map((t) => (
-                  <Badge key={t.id} variant="secondary" className="px-3 py-1 text-xs">
+                  <Badge key={t.id} variant="secondary" className="rounded-[2px] font-normal px-2.5 py-1 text-xs">
                     {classMap.get(t.class_id) ?? 'Kelas'} ·{' '}
                     {subjectMap.get(t.subject_id) ?? 'Mapel'}
                   </Badge>

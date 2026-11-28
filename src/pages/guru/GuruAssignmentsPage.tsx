@@ -189,32 +189,33 @@ export function GuruAssignmentsPage() {
     <Layout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tugas &amp; Penilaian</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-base font-bold text-foreground">Tugas &amp; Penilaian</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
             File tugas murid otomatis tersimpan di Google Drive Anda.
           </p>
         </div>
 
-        <Card className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Buat Tugas Baru</CardTitle>
+        <Card>
+          <CardHeader className="py-3 px-4 border-b border-border">
+            <CardTitle className="text-xs font-semibold">Buat Tugas Baru</CardTitle>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={createAssignment.mutate} className="space-y-4">
+          <CardContent className="p-4">
+            <form onSubmit={createAssignment.mutate} className="space-y-3.5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Judul Tugas</label>
+                  <label className="block text-xs font-medium text-foreground">Judul Tugas</label>
                   <Input
                     placeholder="Contoh: Latihan Bab 1"
                     value={judul}
                     onChange={(e) => setJudul(e.target.value)}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Mata Pelajaran</label>
+                  <label className="block text-xs font-medium text-foreground">Mata Pelajaran</label>
                   <select
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    className="h-8 w-full rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
                     required
@@ -230,41 +231,44 @@ export function GuruAssignmentsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-sm font-medium">Instruksi Tugas</label>
+                <label className="block text-xs font-medium text-foreground">Instruksi Tugas</label>
                 <Textarea
                   rows={2}
                   placeholder="Foto halaman buku tulis atau unggah PDF..."
                   value={instruksi}
                   onChange={(e) => setInstruksi(e.target.value)}
+                  className="rounded-[3px] text-xs"
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Tenggat Pengumpulan</label>
+                  <label className="block text-xs font-medium text-foreground">Tenggat Pengumpulan</label>
                   <Input
                     type="datetime-local"
                     value={deadline}
                     onChange={(e) => setDeadline(e.target.value)}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium">Skor Maksimal</label>
+                  <label className="block text-xs font-medium text-foreground">Skor Maksimal</label>
                   <Input
                     type="number"
                     min={1}
                     max={1000}
                     value={maxScore}
                     onChange={(e) => setMaxScore(Number(e.target.value))}
+                    className="h-8 rounded-[3px] text-xs"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <span className="block text-sm font-medium">Kelas Tujuan:</span>
-                <div className="flex flex-wrap gap-2">
+                <span className="block text-xs font-medium text-foreground">Kelas Tujuan:</span>
+                <div className="flex flex-wrap gap-1.5">
                   {availableClasses.map((c) => {
                     const checked = selectedClasses.includes(c.id)
                     return (
@@ -274,6 +278,7 @@ export function GuruAssignmentsPage() {
                         size="sm"
                         variant={checked ? 'default' : 'outline'}
                         onClick={() => toggleClass(c.id)}
+                        className="h-7 rounded-[2px] text-xs px-2.5"
                       >
                         {c.nama}
                       </Button>
@@ -288,8 +293,8 @@ export function GuruAssignmentsPage() {
                 </p>
               )}
 
-              <Button type="submit" disabled={createAssignment.isPending}>
-                <Plus className="h-4 w-4" />
+              <Button type="submit" size="sm" disabled={createAssignment.isPending} className="h-8 rounded-[3px] text-xs">
+                <Plus className="h-3.5 w-3.5 mr-1" />
                 {createAssignment.isPending ? 'Membuat Tugas...' : 'Publikasikan Tugas'}
               </Button>
             </form>
@@ -297,30 +302,32 @@ export function GuruAssignmentsPage() {
         </Card>
 
         <div className="space-y-3">
-          <h2 className="font-semibold">Daftar Tugas ({assignments.length})</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Daftar Tugas ({assignments.length})
+          </h2>
           {assignments.map((a) => {
             const isOpen = activeAssignmentId === a.id
             return (
-              <Card key={a.id} className="rounded-2xl border-0 shadow-primary dark:bg-muted">
-                <CardContent className="space-y-3 p-5">
+              <Card key={a.id}>
+                <CardContent className="space-y-3 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary">
+                        <Badge variant="secondary" className="rounded-[2px] font-normal text-[10px] py-0 px-1.5">
                           {subjectMap.get(a.subject_id) ?? 'Mapel'}
                         </Badge>
                         {a.drive_folder_id ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                            <FolderPlus className="h-3.5 w-3.5" /> Folder Drive siap
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600">
+                            <FolderPlus className="h-3 w-3" /> Folder Drive siap
                           </span>
                         ) : (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground">
                             Folder Drive dibuat otomatis saat upload
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-1 font-semibold">{a.judul}</h3>
-                      <p className="text-xs text-muted-foreground">
+                      <h3 className="mt-1 text-xs sm:text-sm font-bold text-foreground">{a.judul}</h3>
+                      <p className="text-[11px] text-muted-foreground">
                         Tenggat: {new Date(a.deadline).toLocaleString('id-ID')} · Skor maks{' '}
                         {a.max_score}
                       </p>
@@ -329,6 +336,7 @@ export function GuruAssignmentsPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => setActiveAssignmentId(isOpen ? null : a.id)}
+                      className="h-7 rounded-[3px] text-xs"
                     >
                       {isOpen ? 'Tutup Pengumpulan' : 'Lihat Pengumpulan'}
                     </Button>
@@ -347,16 +355,16 @@ export function GuruAssignmentsPage() {
                             return (
                               <div
                                 key={sub.id}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/60 p-3 text-sm"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-[3px] border border-border bg-muted/30 p-2.5 text-xs"
                               >
                                 <div>
-                                  <p className="font-medium">
+                                  <p className="font-semibold text-foreground">
                                     {st?.no_absen ? `${st.no_absen}. ` : ''}
                                     {st?.nama ?? sub.student_id}
                                   </p>
-                                  <p className="text-xs text-muted-foreground">
+                                  <p className="text-[11px] text-muted-foreground">
                                     Status:{' '}
-                                    <span className="uppercase">{sub.status}</span> ·{' '}
+                                    <span className="uppercase font-mono">{sub.status}</span> ·{' '}
                                     {new Date(sub.submitted_at).toLocaleString('id-ID')}
                                   </p>
                                   {sub.web_view_link && (
@@ -364,10 +372,9 @@ export function GuruAssignmentsPage() {
                                       href={sub.web_view_link}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sidebar-primary hover:underline"
+                                      className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-black hover:underline"
                                     >
-                                      <ExternalLink className="h-3.5 w-3.5" /> Buka File
-                                      di Drive
+                                      <ExternalLink className="h-3 w-3" /> Buka File di Drive
                                     </a>
                                   )}
                                 </div>
@@ -378,7 +385,7 @@ export function GuruAssignmentsPage() {
                                     min={0}
                                     max={a.max_score}
                                     placeholder="Nilai"
-                                    className="w-20"
+                                    className="h-7 w-16 rounded-[3px] text-xs"
                                     value={scores[sub.id] ?? sub.score ?? ''}
                                     onChange={(e) =>
                                       setScores((prev) => ({
@@ -390,7 +397,7 @@ export function GuruAssignmentsPage() {
                                   <Input
                                     type="text"
                                     placeholder="Umpan balik..."
-                                    className="w-40"
+                                    className="h-7 w-36 rounded-[3px] text-xs"
                                     value={feedbacks[sub.id] ?? sub.feedback ?? ''}
                                     onChange={(e) =>
                                       setFeedbacks((prev) => ({
@@ -403,6 +410,7 @@ export function GuruAssignmentsPage() {
                                     size="sm"
                                     onClick={() => gradeSubmission.mutate(sub)}
                                     disabled={gradeSubmission.isPending}
+                                    className="h-7 rounded-[3px] text-xs"
                                   >
                                     Simpan Nilai
                                   </Button>
