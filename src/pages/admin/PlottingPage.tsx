@@ -4,7 +4,8 @@ import { Plus, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Layout } from '@/components/Layout'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import {
   Table,
   TableBody,
@@ -14,12 +15,13 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import type { ClassItem, Profile, Subject, TeachingAssignment } from '@/types/database'
+import { cn } from '@/lib/utils'
 
 export function PlottingPage() {
   const qc = useQueryClient()
   const [teacherId, setTeacherId] = useState('')
-  const [classId, setClassId] = useState('')
-  const [subjectId, setSubjectId] = useState('')
+  const [selectedClassIds, setSelectedClassIds] = useState<string[]>([])
+  const [selectedSubjectIds, setSelectedSubjectIds] = useState<string[]>([])
 
   const { data: teachers = [] } = useQuery({
     queryKey: ['teachers'],
@@ -64,14 +66,24 @@ export function PlottingPage() {
   const addPlotting = useMutation({
     mutationFn: async (e: FormEvent) => {
       e.preventDefault()
-      const { error } = await supabase.from('teaching_assignments').insert({
-        teacher_id: teacherId,
-        class_id: classId,
-        subject_id: subjectId,
-      })
+      if (!teacherId || selectedClassIds.length === 0 || selectedSubjectIds.length === 0) return
+
+      const inserts = selectedClassIds.flatMap(classId =>
+        selectedSubjectIds.map(subjectId => ({
+          teacher_id: teacherId,
+          class_id: classId,
+          subject_id: subjectId,
+        }))
+      )
+
+      const { error } = await supabase.from('teaching_assignments').insert(inserts)
       if (error) throw error
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['teaching_assignments'] }),
+    onSuccess: () => {
+      setSelectedClassIds([])
+      setSelectedSubjectIds([])
+      qc.invalidateQueries({ queryKey: ['teaching_assignments'] })
+    },
   })
 
   const deletePlotting = useMutation({
@@ -86,69 +98,195 @@ export function PlottingPage() {
   const classMap = new Map(classes.map((c) => [c.id, c.nama]))
   const subjectMap = new Map(subjects.map((s) => [s.id, s.nama]))
 
+  const selectedTeacher = teachers.find(t => t.id === teacherId)
+
+  const toggleClass = (classId: string) => {
+    setSelectedClassIds(prev =>
+      prev.includes(classId) ? prev.filter(id => id !== classId) : [...prev, classId]
+    )
+  }
+
+  const toggleSubject = (subjectId: string) => {
+    setSelectedSubjectIds(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    )
+  }
+
+  const selectAllClasses = () => {
+    setSelectedClassIds(prev => prev.length === classes.length ? [] : classes.map(c => c.id))
+  }
+
+  const selectAllSubjects = () => {
+    setSelectedSubjectIds(prev => prev.length === subjects.length ? [] : subjects.map(s => s.id))
+  }
+
   return (
     <Layout>
       <div className="space-y-6">
         <div>
           <h1 className="text-base font-bold text-foreground">Plotting Guru</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Hubungkan guru dengan kelas dan mata pelajaran yang diampu.
+            Pilih guru, lalu centang kelas dan mata pelajaran yang diampu. Semua kombinasi akan dibuat sekaligus.
           </p>
         </div>
 
+        {/* Step 1: Pilih Guru */}
         <Card>
+          <CardHeader className="py-3 px-4 border-b border-border">
+            <CardTitle className="text-xs">1. Pilih Guru</CardTitle>
+          </CardHeader>
           <CardContent className="p-4">
-            <form onSubmit={addPlotting.mutate} className="grid gap-3 sm:grid-cols-4">
-              <select
-                className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
-                value={teacherId}
-                onChange={(e) => setTeacherId(e.target.value)}
-                required
-              >
-                <option value="">Pilih Guru</option>
-                {teachers.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nama}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
-                value={classId}
-                onChange={(e) => setClassId(e.target.value)}
-                required
-              >
-                <option value="">Pilih Kelas</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nama}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
-                value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
-                required
-              >
-                <option value="">Pilih Mapel</option>
-                {subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.nama}
-                  </option>
-                ))}
-              </select>
-
-              <Button type="submit" size="sm" disabled={addPlotting.isPending} className="h-8 rounded-[3px]">
-                <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Plotting
-              </Button>
-            </form>
+            <select
+              className="h-8 rounded-[3px] border border-input bg-white px-2.5 text-xs text-foreground focus:outline-none focus:border-black"
+              value={teacherId}
+              onChange={(e) => {
+                setTeacherId(e.target.value)
+                setSelectedClassIds([])
+                setSelectedSubjectIds([])
+              }}
+            >
+              <option value="">-- Pilih Guru --</option>
+              {teachers.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nama}
+                </option>
+              ))}
+            </select>
+            {selectedTeacher && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Guru terpilih: <span className="font-medium text-foreground">{selectedTeacher.nama}</span>
+              </p>
+            )}
           </CardContent>
         </Card>
 
+        {teacherId && (
+          <>
+            {/* Step 2: Pilih Kelas (Multi-select) */}
+            <Card>
+              <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-border">
+                <CardTitle className="text-xs">2. Pilih Kelas</CardTitle>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="rounded-[2px] text-[10px] py-0 px-1.5">
+                    {selectedClassIds.length} dari {classes.length} dipilih
+                  </Badge>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={selectAllClasses}
+                    className="h-7 text-xs rounded-[3px] px-2 text-muted-foreground hover:text-foreground"
+                  >
+                    {selectedClassIds.length === classes.length ? 'Batal Semua' : 'Pilih Semua'}
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="p-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-h-60 overflow-y-auto">
+                  {classes.map((c) => {
+                    const checked = selectedClassIds.includes(c.id)
+                    return (
+                      <label
+                        key={c.id}
+                        className={cn(
+                          'flex items-center gap-2 rounded-[3px] border p-2 text-xs transition-colors cursor-pointer',
+                          checked
+                            ? 'border-black bg-black text-white'
+                            : 'border-border bg-white hover:border-black'
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleClass(c.id)}
+                          className="h-3.5 w-3.5 shrink-0"
+                        />
+                        <span className="truncate">{c.nama}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Step 3: Pilih Mata Pelajaran (Multi-select) */}
+            <Card>
+              <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-border">
+                <CardTitle className="text-xs">3. Pilih Mata Pelajaran</CardTitle>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="rounded-[2px] text-[10px] py-0 px-1.5">
+                    {selectedSubjectIds.length} dari {subjects.length} dipilih
+                  </Badge>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={selectAllSubjects}
+                    className="h-7 text-xs rounded-[3px] px-2 text-muted-foreground hover:text-foreground"
+                  >
+                    {selectedSubjectIds.length === subjects.length ? 'Batal Semua' : 'Pilih Semua'}
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="p-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-h-60 overflow-y-auto">
+                  {subjects.map((s) => {
+                    const checked = selectedSubjectIds.includes(s.id)
+                    return (
+                      <label
+                        key={s.id}
+                        className={cn(
+                          'flex items-center gap-2 rounded-[3px] border p-2 text-xs transition-colors cursor-pointer',
+                          checked
+                            ? 'border-black bg-black text-white'
+                            : 'border-border bg-white hover:border-black'
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleSubject(s.id)}
+                          className="h-3.5 w-3.5 shrink-0"
+                        />
+                        <span className="truncate">{s.nama}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Submit */}
+            <Card>
+              <CardContent className="p-4">
+                <form onSubmit={addPlotting.mutate} className="flex gap-3">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={addPlotting.isPending || selectedClassIds.length === 0 || selectedSubjectIds.length === 0}
+                    className="h-8 rounded-[3px] bg-black text-white hover:bg-gray-800"
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1" />
+                    Buat {selectedClassIds.length * selectedSubjectIds.length} Plotting
+                  </Button>
+                  {selectedClassIds.length > 0 && selectedSubjectIds.length > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground flex items-center">
+                      Akan membuat plotting untuk <span className="font-medium">{selectedTeacher?.nama}</span>:
+                      {selectedClassIds.length} kelas × {selectedSubjectIds.length} mapel ={' '}
+                      <span className="font-semibold text-foreground">{selectedClassIds.length * selectedSubjectIds.length}</span> kombinasi
+                    </p>
+                  )}
+                </form>
+              </CardContent>
+            </Card>
+          </>
+        )}
+
+        {/* Daftar Plotting Existing */}
         <Card>
+          <CardHeader className="py-3 px-4 border-b border-border">
+            <CardTitle className="text-xs">Daftar Plotting</CardTitle>
+          </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
