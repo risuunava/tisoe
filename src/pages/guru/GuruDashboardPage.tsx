@@ -1,36 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
-  AlertTriangle,
   BookOpen,
-  CheckCircle2,
   ClipboardList,
-  Cloud,
   FileCheck2,
   GraduationCap,
-  Link2,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { getGoogleDriveAuthUrl } from '@/lib/drive'
 import { useAuth } from '@/contexts/AuthContext'
 import { Layout } from '@/components/Layout'
 import { StatCard } from '@/components/StatCard'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { ClassItem, Subject, TeachingAssignment } from '@/types/database'
 
 export function GuruDashboardPage() {
   const { profile } = useAuth()
-
-  const { data: driveStatus = 'disconnected' } = useQuery({
-    queryKey: ['drive_status', profile?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_my_drive_status')
-      if (error) return 'disconnected'
-      return (data as string) || 'disconnected'
-    },
-  })
 
   const { data: teachings = [] } = useQuery({
     queryKey: ['my_teachings', profile?.id],
@@ -101,7 +86,6 @@ export function GuruDashboardPage() {
 
   const classMap = new Map(classes.map((c) => [c.id, c.nama]))
   const subjectMap = new Map(subjects.map((s) => [s.id, s.nama]))
-  const driveAuthUrl = getGoogleDriveAuthUrl()
 
   return (
     <Layout>
@@ -146,51 +130,6 @@ export function GuruDashboardPage() {
             variant="purple"
           />
         </section>
-
-        {/* Status Koneksi Google Drive */}
-        <Card>
-          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-            <div className="flex items-start gap-3">
-              <div className="flex size-9 items-center justify-center rounded-[2px] border border-border bg-muted/60 text-foreground">
-                <Cloud className="size-4" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-foreground">Koneksi Google Drive</h2>
-                {driveStatus === 'connected' ? (
-                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-emerald-600">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Terhubung, file tugas murid otomatis masuk ke Drive Anda.
-                  </p>
-                ) : (
-                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-amber-600">
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                    {driveStatus === 'expired'
-                      ? 'Token Drive kedaluwarsa. Silakan hubungkan ulang.'
-                      : 'Belum terhubung. Hubungkan Drive agar murid bisa mengumpulkan tugas.'}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {driveAuthUrl ? (
-              <a href={driveAuthUrl}>
-                <Button
-                  variant={driveStatus === 'connected' ? 'outline' : 'default'}
-                  size="sm"
-                  className="rounded-[2px]"
-                >
-                  <Link2 className="h-3.5 w-3.5 mr-1" />
-                  {driveStatus === 'connected'
-                    ? 'Hubungkan Ulang'
-                    : 'Hubungkan Google Drive'}
-                </Button>
-              </a>
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                <code>VITE_GOOGLE_CLIENT_ID</code> belum diset
-              </span>
-            )}
-          </CardContent>
-        </Card>
 
         {/* Pintasan Cepat */}
         <div className="grid gap-4 sm:grid-cols-3">
