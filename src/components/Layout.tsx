@@ -1,20 +1,27 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import {
+  AlertTriangle,
   BarChart3,
   BookOpen,
   Calendar,
+  CheckCircle2,
   ClipboardList,
   FileCheck2,
   Home,
+  Link2,
   ShieldCheck,
   Users,
   WifiOff,
 } from 'lucide-react'
-import { FaSignOutAlt, FaUserCircle } from 'react-icons/fa'
+import { FaGoogleDrive, FaSignOutAlt, FaUserCircle } from 'react-icons/fa'
+import { supabase } from '@/lib/supabase'
+import { getGoogleDriveAuthUrl } from '@/lib/drive'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -46,6 +53,18 @@ export function Layout({ children }: { children: ReactNode }) {
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   )
+
+  const { data: driveStatus = 'disconnected' } = useQuery({
+    queryKey: ['drive_status', profile?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_my_drive_status')
+      if (error) return 'disconnected'
+      return (data as string) || 'disconnected'
+    },
+    enabled: profile?.role === 'guru',
+  })
+
+  const driveAuthUrl = profile?.role === 'guru' ? getGoogleDriveAuthUrl() : null
 
   useEffect(() => {
     document.documentElement.classList.remove('dark')
@@ -179,7 +198,155 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            {profile?.role === 'guru' && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      'h-8 px-2.5 rounded-full border text-xs font-medium flex items-center gap-2 transition-all cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-black',
+                      driveStatus === 'connected'
+                        ? 'border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 text-emerald-900'
+                        : driveStatus === 'expired'
+                          ? 'border-amber-200 bg-amber-50/70 hover:bg-amber-100/70 text-amber-900'
+                          : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700'
+                    )}
+                    title={
+                      driveStatus === 'connected'
+                        ? 'Google Drive Terhubung'
+                        : driveStatus === 'expired'
+                          ? 'Sesi Google Drive Kedaluwarsa'
+                          : 'Google Drive Belum Terhubung'
+                    }
+                  >
+                    <FaGoogleDrive
+                      className={cn(
+                        'h-3.5 w-3.5 shrink-0 transition-colors',
+                        driveStatus === 'connected'
+                          ? 'text-emerald-600'
+                          : driveStatus === 'expired'
+                            ? 'text-amber-600'
+                            : 'text-gray-400'
+                      )}
+                    />
+                    <span className="hidden md:inline font-semibold text-[11px]">
+                      {driveStatus === 'connected'
+                        ? 'Drive Aktif'
+                        : driveStatus === 'expired'
+                          ? 'Drive Expired'
+                          : 'Drive'}
+                    </span>
+
+                    {/* Simple toggle UI switch */}
+                    <span
+                      className={cn(
+                        'relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-200 ease-in-out',
+                        driveStatus === 'connected' ? 'bg-emerald-600' : 'bg-gray-300'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'inline-block size-3 rounded-full bg-white shadow-xs transition duration-200 ease-in-out',
+                          driveStatus === 'connected' ? 'translate-x-3.5' : 'translate-x-0.5'
+                        )}
+                      />
+                    </span>
+                  </button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent
+                  className="w-72 p-3 rounded-md border border-gray-200 shadow-lg bg-white"
+                  align="end"
+                  sideOffset={8}
+                >
+                  <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+                    <div className="flex items-center gap-2">
+                      <FaGoogleDrive className="h-4 w-4 text-emerald-600" />
+                      <span className="text-xs font-bold text-gray-900">Google Drive Guru</span>
+                    </div>
+                    {driveStatus === 'connected' ? (
+                      <Badge
+                        variant="outline"
+                        className="rounded-[2px] text-[10px] py-0 px-1.5 font-semibold text-emerald-700 bg-emerald-50 border-emerald-200"
+                      >
+                        Terhubung
+                      </Badge>
+                    ) : driveStatus === 'expired' ? (
+                      <Badge
+                        variant="outline"
+                        className="rounded-[2px] text-[10px] py-0 px-1.5 font-semibold text-amber-700 bg-amber-50 border-amber-200"
+                      >
+                        Kedaluwarsa
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal text-gray-600 bg-gray-100 border-gray-200"
+                      >
+                        Belum Terhubung
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="py-2.5 text-xs text-gray-600 leading-relaxed">
+                    {driveStatus === 'connected' ? (
+                      <div className="space-y-1">
+                        <p className="flex items-start gap-1.5 text-emerald-700 font-medium text-[11px]">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                          <span>File tugas murid otomatis masuk ke Google Drive Anda.</span>
+                        </p>
+                        <p className="text-[11px] text-gray-500">
+                          Folder tugas dibuat dan disinkronkan langsung saat Anda mempublikasikan tugas.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        <p className="flex items-start gap-1.5 text-amber-700 font-medium text-[11px]">
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                          <span>
+                            {driveStatus === 'expired'
+                              ? 'Token otentikasi Google Drive kedaluwarsa.'
+                              : 'Akun Google Drive belum terhubung.'}
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-gray-500">
+                          Hubungkan akun Google Drive agar murid bisa mengunggah berkas tugas langsung ke penyimpanan Anda.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-gray-100">
+                    {driveAuthUrl ? (
+                      <a href={driveAuthUrl} className="block">
+                        <Button
+                          size="sm"
+                          className={cn(
+                            'w-full h-8 text-xs font-semibold rounded-[3px] flex items-center justify-center gap-1.5',
+                            driveStatus === 'connected'
+                              ? 'bg-gray-100 text-gray-800 hover:bg-gray-200 border border-gray-200'
+                              : 'bg-black text-white hover:bg-gray-800'
+                          )}
+                        >
+                          <Link2 className="h-3.5 w-3.5" />
+                          <span>
+                            {driveStatus === 'connected'
+                              ? 'Hubungkan Ulang Drive'
+                              : 'Hubungkan Google Drive'}
+                          </span>
+                        </Button>
+                      </a>
+                    ) : (
+                      <p className="text-[10px] text-muted-foreground text-center">
+                        <code>VITE_GOOGLE_CLIENT_ID</code> belum diset.
+                      </p>
+                    )}
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+
             <div className="h-6 w-px bg-gray-200 hidden sm:block" />
             {profile && (
               <DropdownMenu>
