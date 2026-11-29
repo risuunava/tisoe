@@ -12,6 +12,7 @@ import {
   Home,
   Link2,
   ShieldCheck,
+  UserCheck,
   Users,
   WifiOff,
 } from 'lucide-react'
@@ -89,6 +90,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/guru/materi', label: 'Materi', icon: BookOpen },
     { to: '/guru/tugas', label: 'Tugas', icon: FileCheck2 },
     { to: '/guru/kuis', label: 'Kuis', icon: ClipboardList },
+    { to: '/guru/absen', label: 'Absensi', icon: UserCheck },
     { to: '/guru/rekap', label: 'Rekap Nilai', icon: BarChart3 },
   ]
 

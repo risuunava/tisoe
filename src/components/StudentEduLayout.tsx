@@ -7,6 +7,7 @@ import {
   Home,
   LogOut,
   User,
+  UserCheck,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
@@ -46,6 +47,7 @@ export function StudentEduLayout({ children }: StudentEduLayoutProps) {
     { to: '/mata-pelajaran', label: 'Mata Pelajaran', mobileLabel: 'Mapel', icon: BookOpen },
     { to: '/materi', label: 'Materi', mobileLabel: 'Materi', icon: FolderOpen },
     { to: '/tugas', label: 'Tugas', mobileLabel: 'Tugas', icon: ClipboardCheck },
+    { to: '/absen', label: 'Absensi', mobileLabel: 'Absen', icon: UserCheck },
   ]
 
   const initials = (profile?.nama || 'Murid')

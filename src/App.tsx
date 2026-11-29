@@ -11,12 +11,14 @@ import { GuruDashboardPage } from '@/pages/guru/GuruDashboardPage'
 import { GuruMaterialsPage } from '@/pages/guru/GuruMaterialsPage'
 import { GuruAssignmentsPage } from '@/pages/guru/GuruAssignmentsPage'
 import { GuruQuizzesPage } from '@/pages/guru/GuruQuizzesPage'
+import { GuruAttendancePage } from '@/pages/guru/GuruAttendancePage'
 import { GuruRekapPage } from '@/pages/guru/GuruRekapPage'
 import { DriveCallbackPage } from '@/pages/guru/DriveCallbackPage'
 import { MuridDashboardPage } from '@/pages/murid/MuridDashboardPage'
 import { MuridSubjectsPage } from '@/pages/murid/MuridSubjectsPage'
 import { MuridMaterialsPage } from '@/pages/murid/MuridMaterialsPage'
 import { MuridAssignmentsPage } from '@/pages/murid/MuridAssignmentsPage'
+import { MuridAttendancePage } from '@/pages/murid/MuridAttendancePage'
 import { MuridGradesPage } from '@/pages/murid/MuridGradesPage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { Layout } from '@/components/Layout'
@@ -165,6 +167,14 @@ export default function App() {
               }
             />
             <Route
+              path="/guru/absen"
+              element={
+                <ProtectedRoute allowedRoles={['guru']}>
+                  <GuruAttendancePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/guru/rekap"
               element={
                 <ProtectedRoute allowedRoles={['guru']}>
@@ -202,6 +212,14 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['murid']}>
                   <MuridAssignmentsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/absen"
+              element={
+                <ProtectedRoute allowedRoles={['murid']}>
+                  <MuridAttendancePage />
                 </ProtectedRoute>
               }
             />
