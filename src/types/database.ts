@@ -118,3 +118,33 @@ export interface QuizAnswer {
   jawaban: string | null
   skor: number | null
 }
+
+export interface Attendance {
+  id: string
+  judul: string
+  deskripsi: string | null
+  subject_id: string
+  teacher_id: string
+  tanggal: string
+  jam_buka: string
+  jam_tutup: string
+  drive_folder_id: string | null
+  status: 'open' | 'closed'
+  created_at: string
+}
+
+export interface AttendanceTarget {
+  attendance_id: string
+  class_id: string
+}
+
+export interface AttendanceRecord {
+  id: string
+  attendance_id: string
+  student_id: string
+  status: 'hadir' | 'terlambat' | 'izin' | 'sakit'
+  foto_url: string | null
+  drive_file_id: string | null
+  catatan: string | null
+  created_at: string
+}
