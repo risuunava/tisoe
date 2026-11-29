@@ -1,14 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import {
-  BookOpen,
-  ClipboardCheck,
-  FolderOpen,
-  Home,
-  LogOut,
-  User,
-  UserCheck,
-} from 'lucide-react'
+import { BookOpen, Home, LogOut, User } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -44,10 +36,7 @@ export function StudentEduLayout({ children }: StudentEduLayoutProps) {
 
   const navItems = [
     { to: '/', label: 'Home', mobileLabel: 'Home', icon: Home },
-    { to: '/mata-pelajaran', label: 'Mata Pelajaran', mobileLabel: 'Mapel', icon: BookOpen },
-    { to: '/materi', label: 'Materi', mobileLabel: 'Materi', icon: FolderOpen },
-    { to: '/tugas', label: 'Tugas', mobileLabel: 'Tugas', icon: ClipboardCheck },
-    { to: '/absen', label: 'Absensi', mobileLabel: 'Absen', icon: UserCheck },
+    { to: '/mapel', label: 'Mata Pelajaran', mobileLabel: 'Mapel', icon: BookOpen },
   ]
 
   const initials = (profile?.nama || 'Murid')

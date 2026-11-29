@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -33,7 +33,9 @@ const subjectWaveVariants: WaveVariant[] = [
 ]
 
 export function MuridMaterialsPage() {
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null)
+  const [searchParams] = useSearchParams()
+  const subjectParam = searchParams.get('subject')
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(subjectParam)
   const [search, setSearch] = useState('')
 
   const {
@@ -155,7 +157,7 @@ export function MuridMaterialsPage() {
                     </div>
                     {totalClassSubjectsCount > 0 && (
                       <div className="pt-2">
-                        <Link to="/mata-pelajaran">
+                        <Link to="/mapel">
                           <Button className="h-8 rounded-[3px] text-xs font-semibold bg-black text-white hover:bg-gray-800">
                             Pilih Mata Pelajaran Sekarang
                           </Button>
@@ -185,7 +187,7 @@ export function MuridMaterialsPage() {
                         </span>
                         <span className="text-muted-foreground">·</span>
                         <Link
-                          to="/mata-pelajaran"
+                          to="/mapel"
                           className="inline-flex items-center gap-1 font-medium text-black hover:underline"
                         >
                           <SlidersHorizontal className="h-3 w-3" />

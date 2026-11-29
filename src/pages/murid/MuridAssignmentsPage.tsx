@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
   AlertTriangle,
@@ -41,8 +42,12 @@ export function MuridAssignmentsPage() {
   const { profile } = useAuth()
   const qc = useQueryClient()
 
-  const [activeTab, setActiveTab] = useState<'semua' | 'tugas' | 'kuis'>('semua')
-  const [filterSubject, setFilterSubject] = useState('')
+  const [searchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState<'semua' | 'tugas' | 'kuis'>(
+    tabParam === 'kuis' ? 'kuis' : tabParam === 'tugas' ? 'tugas' : 'semua'
+  )
+  const [filterSubject, setFilterSubject] = useState(searchParams.get('subject') ?? '')
   const [activeUploadId, setActiveUploadId] = useState<string | null>(null)
   const [uploadError, setUploadError] = useState('')
 

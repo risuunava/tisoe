@@ -1,43 +1,29 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, School, UserCheck } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Info, School, UserCheck } from 'lucide-react'
 import { StudentEduLayout } from '@/components/StudentEduLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { DecorativeWave } from '@/components/DecorativeWave'
+import { DecorativeWave, type WaveVariant } from '@/components/DecorativeWave'
 import { useStudentClassSubjects } from '@/hooks/useStudentClassSubjects'
 
+const subjectWaveVariants: WaveVariant[] = [
+  'blue',
+  'earth',
+  'green',
+  'amber',
+  'purple',
+  'red',
+  'cyan',
+]
+
 export function MuridSubjectsPage() {
-  const {
-    currentClass,
-    currentClassId,
-    classSubjectRows,
-    selectedCount,
-    totalClassSubjectsCount,
-    isLoading,
-    isSelected,
-    toggleSubject,
-    selectAll,
-    deselectAll,
-  } = useStudentClassSubjects()
+  const { currentClass, classSubjects, isLoading, selectSubject } = useStudentClassSubjects()
+  const navigate = useNavigate()
 
-  const allSelectedInList =
-    classSubjectRows.length > 0 && classSubjectRows.every((r) => isSelected(r.subjectId))
-
-  function handleHeaderCheckboxToggle() {
-    if (allSelectedInList) {
-      deselectAll()
-    } else {
-      selectAll()
-    }
+  function handleCardClick(subjectId: string) {
+    selectSubject(subjectId)
+    navigate(`/mapel/${subjectId}`)
   }
 
   return (
@@ -52,173 +38,108 @@ export function MuridSubjectsPage() {
                   variant="secondary"
                   className="rounded-[2px] font-normal text-[10px] py-0 px-2"
                 >
-                  {selectedCount} dari {totalClassSubjectsCount} Dipilih
+                  {currentClass ? `${classSubjects.length} mapel` : 'Belum ada kelas'}
                 </Badge>
               </div>
               <CardDescription className="mt-1">
-                Pilih mata pelajaran yang Anda ikuti. Mata pelajaran yang dipilih akan ditampilkan di menu Materi.
+                Mata pelajaran yang diplot untuk kelas Anda. Klik kartu untuk membuka materi,
+                tugas, kuis, dan absensi.
               </CardDescription>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {currentClass && (
-                <Badge variant="outline" className="rounded-[2px] font-normal gap-1.5 py-1">
-                  <School className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span>Kelas: {currentClass.nama}</span>
-                </Badge>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={selectAll}
-                className="h-7 text-xs rounded-[3px] px-2.5"
-                disabled={classSubjectRows.length === 0}
-              >
-                Pilih Semua
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={deselectAll}
-                className="h-7 text-xs rounded-[3px] px-2.5 text-muted-foreground hover:text-foreground"
-                disabled={selectedCount === 0}
-              >
-                Batal Semua
-              </Button>
-            </div>
+            {currentClass && (
+              <Badge variant="outline" className="rounded-[2px] font-normal gap-1.5 py-1">
+                <School className="h-3.5 w-3.5 text-muted-foreground" />
+                <span>Kelas: {currentClass.nama}</span>
+              </Badge>
+            )}
           </CardHeader>
 
-          <CardContent className="p-0">
+          <CardContent className="p-5">
             {isLoading ? (
-              <div className="p-10 text-center text-xs text-muted-foreground">
+              <div className="py-10 text-center text-xs text-muted-foreground">
                 Memuat data mata pelajaran...
               </div>
-            ) : !currentClassId ? (
-              <div className="p-10 text-center text-xs text-muted-foreground">
-                Anda belum terdaftar dalam kelas mana pun. Silakan pilih kelas melalui halaman Home terlebih dahulu.
+            ) : !currentClass ? (
+              <div className="flex flex-col items-center gap-3 py-12 text-center">
+                <div className="flex size-12 items-center justify-center rounded-full border border-border bg-muted/60">
+                  <School className="h-5 w-5" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-foreground">Anda belum terdaftar di kelas</p>
+                  <p className="max-w-md text-xs text-muted-foreground">
+                    Pilih kelas terlebih dahulu di halaman Home agar mata pelajaran Anda muncul di
+                    sini.
+                  </p>
+                </div>
+                <Link to="/">
+                  <Button className="h-8 rounded-[3px] text-xs font-semibold bg-black text-white hover:bg-gray-800">
+                    Ke Home
+                  </Button>
+                </Link>
               </div>
-            ) : classSubjectRows.length === 0 ? (
-              <div className="p-10 text-center text-xs text-muted-foreground">
-                Belum ada jadwal atau mata pelajaran yang diplotkan untuk kelas {currentClass?.nama || 'Anda'}.
+            ) : classSubjects.length === 0 ? (
+              <div className="py-12 text-center text-xs text-muted-foreground">
+                Belum ada mata pelajaran yang diplot untuk kelas {currentClass.nama}. Hubungi admin
+                atau guru.
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-b border-border hover:bg-transparent">
-                    <TableHead className="w-10 text-center">
-                      <input
-                        type="checkbox"
-                        checked={allSelectedInList}
-                        onChange={handleHeaderCheckboxToggle}
-                        className="h-3.5 w-3.5 rounded-[2px] border-gray-300 text-black focus:ring-black cursor-pointer"
-                        aria-label="Pilih semua mata pelajaran"
-                      />
-                    </TableHead>
-                    <TableHead className="w-12 text-center text-xs">No</TableHead>
-                    <TableHead className="text-xs">Mata Pelajaran</TableHead>
-                    <TableHead className="text-xs">Kelas</TableHead>
-                    <TableHead className="text-xs">Guru Pengampu</TableHead>
-                    <TableHead className="text-xs text-center">Status</TableHead>
-                    <TableHead className="w-24 text-right text-xs pr-4">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {classSubjectRows.map((row, idx) => {
-                    const checked = isSelected(row.subjectId)
-                    return (
-                      <TableRow
-                        key={row.id}
-                        className={`border-b border-border transition-colors cursor-pointer ${
-                          checked ? 'bg-muted/40 font-medium' : 'hover:bg-muted/20'
-                        }`}
-                        onClick={() => toggleSubject(row.subjectId)}
-                      >
-                        <TableCell
-                          className="text-center"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleSubject(row.subjectId)}
-                            className="h-3.5 w-3.5 rounded-[2px] border-gray-300 text-black focus:ring-black cursor-pointer"
-                            aria-label={`Pilih ${row.subjectName}`}
-                          />
-                        </TableCell>
-                        <TableCell className="text-center font-mono text-muted-foreground text-xs">
-                          {idx + 1}
-                        </TableCell>
-                        <TableCell className="font-semibold text-foreground text-xs">
-                          <div className="flex items-center gap-2">
-                            <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
-                            <span>{row.subjectName}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {row.className}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          <div className="flex items-center gap-1.5">
-                            <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />
-                            <span>{row.teacherName}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs text-center">
-                          {checked ? (
-                            <Badge className="rounded-[2px] bg-black text-white text-[10px] py-0 px-2 font-normal">
-                              Dipilih
-                            </Badge>
-                          ) : (
-                            <Badge
-                              variant="outline"
-                              className="rounded-[2px] text-muted-foreground border-border text-[10px] py-0 px-2 font-normal"
-                            >
-                              Belum Dipilih
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell
-                          className="text-right text-xs pr-4"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={checked ? 'outline' : 'default'}
-                            className="h-7 text-xs rounded-[3px] px-2.5"
-                            onClick={() => toggleSubject(row.subjectId)}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {classSubjects.map((subject, idx) => {
+                  const waveVariant = subjectWaveVariants[idx % subjectWaveVariants.length]
+                  return (
+                    <button
+                      type="button"
+                      key={subject.subjectId}
+                      onClick={() => handleCardClick(subject.subjectId)}
+                      className="relative overflow-hidden flex flex-col justify-between text-left rounded-[3px] border border-border bg-white p-4 transition-colors group hover:border-black"
+                    >
+                      <div className="relative z-10 w-full">
+                        <div className="flex items-center justify-between gap-2">
+                          <Badge
+                            variant="secondary"
+                            className="rounded-[2px] text-[10px] py-0 px-1.5 font-normal"
                           >
-                            {checked ? 'Batal' : 'Pilih'}
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
+                            {subject.className}
+                          </Badge>
+                          <span className="flex min-w-0 items-center gap-1 text-[10px] text-muted-foreground">
+                            <UserCheck className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{subject.teacherName}</span>
+                          </span>
+                        </div>
+
+                        <h2 className="mt-2.5 text-sm font-bold text-foreground group-hover:text-black">
+                          {subject.subjectName}
+                        </h2>
+                        <p className="mt-1 truncate text-xs text-muted-foreground">
+                          Materi, tugas, kuis &amp; absensi
+                        </p>
+                      </div>
+
+                      <DecorativeWave
+                        variant={waveVariant}
+                        className="pointer-events-none absolute -right-2 bottom-0 w-28 h-20 sm:w-32 sm:h-22 opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                      />
+
+                      <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-border/80 pt-2 text-xs font-medium text-muted-foreground group-hover:text-black bg-white/70 backdrop-blur-[2px]">
+                        <span>Masuk Kelas</span>
+                        <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
             )}
 
-            {/* Banner status pilihan & shortcut ke menu materi */}
-            <div className="relative overflow-hidden p-4 border-t border-border bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <DecorativeWave
-                variant="cyan"
-                className="absolute -right-2 -bottom-2 w-36 h-20 opacity-45 pointer-events-none"
-              />
-              <div className="relative z-10 text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">
-                  {selectedCount} dari {totalClassSubjectsCount} mata pelajaran dipilih.
-                </span>{' '}
-                Hanya mata pelajaran yang Anda pilih di sini yang akan muncul di menu Materi.
+            {currentClass && classSubjects.length > 0 && (
+              <div className="mt-5 flex items-start gap-2.5 rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
+                <p>
+                  Mata pelajaran mengikuti kelas terdaftar Anda. Jika perlu mengganti kelas,
+                  gunakan menu <span className="font-medium text-foreground">Home</span>.
+                </p>
               </div>
-              <Link to="/materi" className="relative z-10">
-                <Button className="h-8 rounded-[3px] text-xs font-semibold bg-black text-white hover:bg-gray-800">
-                  <span>Lihat Materi ({selectedCount})</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-                </Button>
-              </Link>
-            </div>
+            )}
           </CardContent>
         </Card>
       </div>

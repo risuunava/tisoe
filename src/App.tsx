@@ -16,6 +16,7 @@ import { GuruRekapPage } from '@/pages/guru/GuruRekapPage'
 import { DriveCallbackPage } from '@/pages/guru/DriveCallbackPage'
 import { MuridDashboardPage } from '@/pages/murid/MuridDashboardPage'
 import { MuridSubjectsPage } from '@/pages/murid/MuridSubjectsPage'
+import { MuridSubjectClassPage } from '@/pages/murid/MuridSubjectClassPage'
 import { MuridMaterialsPage } from '@/pages/murid/MuridMaterialsPage'
 import { MuridAssignmentsPage } from '@/pages/murid/MuridAssignmentsPage'
 import { MuridAttendancePage } from '@/pages/murid/MuridAttendancePage'
@@ -192,13 +193,22 @@ export default function App() {
               }
             />
             <Route
-              path="/mata-pelajaran"
+              path="/mapel"
               element={
                 <ProtectedRoute allowedRoles={['murid']}>
                   <MuridSubjectsPage />
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/mapel/:subjectId"
+              element={
+                <ProtectedRoute allowedRoles={['murid']}>
+                  <MuridSubjectClassPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/mata-pelajaran" element={<Navigate to="/mapel" replace />} />
             <Route
               path="/materi"
               element={

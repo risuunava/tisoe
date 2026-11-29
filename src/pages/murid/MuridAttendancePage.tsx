@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import {
   Calendar,
   Camera,
@@ -28,7 +29,8 @@ export function MuridAttendancePage() {
 
   const [activeCameraAttendanceId, setActiveCameraAttendanceId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [filterSubjectId, setFilterSubjectId] = useState('')
+  const [searchParams] = useSearchParams()
+  const [filterSubjectId, setFilterSubjectId] = useState(searchParams.get('subject') ?? '')
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [activePreviewRecord, setActivePreviewRecord] = useState<AttendanceRecord | null>(null)
 
