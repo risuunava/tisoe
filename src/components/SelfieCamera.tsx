@@ -182,10 +182,10 @@ export function SelfieCamera({ onCapture, onCancel, isSubmitting = false }: Self
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4">
-      <div className="relative w-full max-w-md overflow-hidden rounded-lg bg-neutral-900 border border-neutral-800 text-white shadow-2xl flex flex-col">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-xs sm:p-4">
+      <div className="relative flex w-full max-w-sm flex-col overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 text-white shadow-2xl sm:max-h-[90dvh] sm:max-w-md">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
+        <div className="flex shrink-0 items-center justify-between px-4 py-3 border-b border-neutral-800">
           <div className="flex items-center gap-2">
             <Camera className="h-4 w-4 text-emerald-400" />
             <h3 className="text-xs font-semibold">Selfie Absensi Langsung</h3>
@@ -201,7 +201,7 @@ export function SelfieCamera({ onCapture, onCancel, isSubmitting = false }: Self
         </div>
 
         {/* Viewport Kamera / Preview */}
-        <div className="relative aspect-4/3 w-full bg-black flex items-center justify-center overflow-hidden">
+        <div className="relative flex h-[min(52dvh,26rem)] w-full shrink-0 items-center justify-center overflow-hidden bg-black sm:h-auto sm:aspect-4/3">
           {capturedUrl ? (
             // Preview Foto yang sudah diambil
             <div className="relative h-full w-full">
@@ -285,7 +285,7 @@ export function SelfieCamera({ onCapture, onCancel, isSubmitting = false }: Self
         </div>
 
         {/* Controls / Action Bar */}
-        <div className="flex items-center justify-between p-4 bg-neutral-950 border-t border-neutral-800">
+        <div className="flex shrink-0 items-center justify-between border-t border-neutral-800 bg-neutral-950 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4">
           {capturedUrl ? (
             // Opsi setelah ambil foto
             <div className="flex w-full items-center justify-between gap-3">
