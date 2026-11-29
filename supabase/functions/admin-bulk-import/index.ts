@@ -91,6 +91,11 @@ Deno.serve(async (req) => {
         continue
       }
 
+      if (r.role === 'murid' && !r.class_id) {
+        errors.push({ row: i + 1, identifier, message: 'Kelas wajib diisi untuk murid' })
+        continue
+      }
+
       const email = `${identifier.toLowerCase()}@sekolah.local`
       const password = generateRandomPassword(8)
 

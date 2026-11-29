@@ -92,6 +92,7 @@ export function UsersImportPage() {
           let error: string | undefined
           if (!identifier) error = 'NISN/Username kosong'
           else if (!nama) error = 'Nama kosong'
+          else if (role === 'murid' && !className) error = 'Kelas wajib diisi untuk murid'
           else if (role === 'murid' && className && !classId)
             error = `Kelas "${className}" belum ada`
 
@@ -166,7 +167,8 @@ export function UsersImportPage() {
         <div className="no-print">
           <h1 className="text-base font-bold text-foreground">Pengguna &amp; Impor CSV</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Format kolom CSV: <code>role, identifier, nama, no_absen, kelas</code>
+            Format kolom CSV: <code>role, identifier, nama, no_absen, kelas</code>. Kolom{' '}
+            <code>kelas</code> wajib untuk murid dan harus sudah dibuat di Master Data.
           </p>
         </div>
 
